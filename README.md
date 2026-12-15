@@ -13,22 +13,24 @@ One static page. No backend, no build step, no network requests once the page ha
 
 ## Using it
 
-The menu under the detail levels runs in order:
+The menu under the detail levels runs in the order of the work, then, after a line, the pages about
+the app:
 
 1. **Setup**: the steps from form to report, and the downloads: the Google Form script (run it at
    script.google.com: New project, paste, Save, Run `createSurveyForm`), the questions (.md) and a
-   blank response sheet (.xlsx). The How-to guide is here too.
-2. **Settings**: the company's facts (staff count, years in business, role levels and experience and
-   time-at-company bands, lowest first) and, in Chrome or Edge, a link to a project file in a Google
-   Drive for Desktop folder so the company is saved there for the next survey.
-3. **Analyze**: **Upload** the response sheet export (.xlsx), several rounds at once if you have them.
+   blank response sheet (.xlsx).
+2. **Analyze**: **Upload** the response sheet export (.xlsx), several rounds at once if you have them.
    No file yet? **Try it with made-up sample data**.
-4. **Results**: strengths to keep (K), retention risk (R), key findings (F) and the action plan (N)
+3. **Results**: strengths to keep (K), retention risk (R), key findings (F) and the action plan (N)
    at Simple; every chart, filter and survey round at Advanced; the statistics at Expert. A level
    only hides; no number changes. In **N · Action plan**, add what the company will change after each
    survey; every later survey is compared with that baseline.
-5. **Export**: the report pack for AI, as a **Written report** or a **Presentation**. Read the
+4. **Export**: the report pack for AI, as a **Written report** or a **Presentation**. Read the
    written answers before sharing.
+5. **Settings** (fill it in first): the company's facts (staff count, years in business, role levels
+   and experience and time-at-company bands, lowest first) and, in Chrome or Edge, a link to a
+   project file in a Google Drive for Desktop folder so the company is saved there for the next survey.
+6. **How to**: the searchable guide.
 
 **Save project / Open project** (top right) keep one file per company: its settings and action
 plan, never survey answers. Use them to switch between companies.

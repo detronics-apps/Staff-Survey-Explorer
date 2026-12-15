@@ -24,10 +24,12 @@
 <div id="chrome-top"></div>
 <nav class="menubar" aria-label="Main menu">
   <button type="button" data-page="setup">Setup</button>
-  <button type="button" data-page="settings">Settings</button>
   <button type="button" data-page="analyze">Analyze</button>
   <button type="button" data-page="results">Results</button>
   <button type="button" data-page="export">Export</button>
+  <span class="menubar__sep" aria-hidden="true"></span>
+  <button type="button" data-page="settings">Settings</button>
+  <button type="button" data-page="help">How to</button>
 </nav>
 <div class="statusbar"><span id="status">No file loaded.</span></div>
 <div id="driveBanner"></div>
@@ -38,7 +40,7 @@
   <h2>Setup: from the form to the report</h2>
   <p class="lead">Anyone can run this survey in their own company. It takes about an hour of your time, spread over two weeks. Nothing goes through Detronics: the form and the answers live in your own Google account, and this page reads the export inside your browser.</p>
   <ol class="steps">
-    <li><b>Fill in your company profile</b> (in <b>Settings</b>): number of staff, years in business, and your own role levels and experience and time-at-company bands, lowest first. The form is built from them, so staff see your levels.</li>
+    <li><b>Fill in your company profile</b> in <button type="button" class="linkish" data-page-go="settings">Settings</button> (at the end of the menu): number of staff, years in business, and your own role levels and experience and time-at-company bands, lowest first. The form is built from them, so staff see your levels.</li>
     <li><b>Download the form</b> and create it in Google:
       <p class="report-actions"><button type="button" class="btn btn-primary" data-action="form-script">Download Google Form script (.gs)</button>
       <button type="button" class="btn" data-action="form-text">Download the questions (.md)</button>
@@ -54,13 +56,6 @@
   </ol>
 </section>
 
-<section id="secHelp" class="setup-box">
-  <h2>How to use</h2>
-  <p class="lead">Search in your own words, for example “who might leave”, “export”, “juniors” or “what does 30 mean”.</p>
-  <input type="search" id="helpSearch" placeholder="Search the guide" aria-label="Search the guide">
-  <div id="helpTiles" class="tiles"></div>
-  <div id="helpList"></div>
-</section>
 </div>
 
 <div class="page" data-page="settings" hidden>
@@ -455,6 +450,16 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
 </section>
 
 </main>
+</div>
+
+<div class="page" data-page="help" hidden>
+<section id="secHelp" class="setup-box">
+  <h2>How to use</h2>
+  <p class="lead">Search in your own words, for example “who might leave”, “export”, “juniors” or “what does 30 mean”.</p>
+  <input type="search" id="helpSearch" placeholder="Search the guide" aria-label="Search the guide">
+  <div id="helpTiles" class="tiles"></div>
+  <div id="helpList"></div>
+</section>
 </div>
 
 <div class="page" data-page="export" hidden>

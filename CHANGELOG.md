@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3 - 2026-12-15
+- Menu: Setup · Analyze · Results · Export, then after a line Settings · How to (the Detronics
+  convention, skill r14). How to has its own page.
+
 ## 1.2.2 - 2026-12-15
 - Fix: on a wide screen the menu bar was squeezed to 1 pixel on any page longer than the window
   (the page is a full-height flex column). Top-level parts no longer shrink; a test pins it.

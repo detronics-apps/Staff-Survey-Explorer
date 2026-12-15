@@ -14,7 +14,7 @@ import { HOWTOS, FAQS, TILES, searchHelp } from './help.js';
 import { LICENCE, YEAR, TERMS, PRIVACY, IMPRINT, QUICK_START } from './legal.js';
 
 /* global XLSX */
-export const APP_VERSION = '1.2.2';
+export const APP_VERSION = '1.2.3';
 
 const COFFEE = 'https://buymeacoffee.com/detronics';
 const LEVEL_TEXT = {
@@ -32,7 +32,7 @@ function applyTheme() {
 }
 
 // ---- Main menu: one page at a time -------------------------------------------------------------
-const PAGES = ['setup', 'settings', 'analyze', 'results', 'export'];
+const PAGES = ['setup', 'settings', 'analyze', 'results', 'export', 'help'];
 function showPage(name, scroll = true) {
   if (!PAGES.includes(name)) return;
   document.querySelectorAll('.page').forEach((p) => { p.hidden = p.dataset.page !== name; });

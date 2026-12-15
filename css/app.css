@@ -20,6 +20,7 @@ body > * { flex-shrink: 0; }
 .menubar { display: flex; gap: 2px; padding: 0 var(--space-4); background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .menubar button { font: inherit; font-size: 15px; font-weight: 600; color: var(--text-dim); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 16px; min-height: 44px; cursor: pointer; white-space: nowrap; }
 .menubar button:hover { color: var(--text); }
+.menubar__sep { width: 1px; background: var(--border); margin: 10px 8px; flex: 0 0 1px; }
 .menubar button[aria-current="page"] { color: var(--accent-strong); border-bottom-color: var(--accent-strong); }
 .statusbar { padding: var(--space-2) var(--space-4); max-width: 1560px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 .page[hidden] { display: none !important; }

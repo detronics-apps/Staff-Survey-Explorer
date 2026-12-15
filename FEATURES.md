@@ -76,11 +76,11 @@ Decided against: a score for whether an action "worked" (that is a verdict, and 
 give verdicts).
 Show it: load two sample rounds, add an action agreed after round 1, watch the table fill in.
 
-### Menu: Setup, Settings, Analyze, Results, Export
+### Menu: Setup, Analyze, Results, Export | Settings, How to
 Why: one long page made a first-time reader scroll past set-up and settings to reach the results,
 and back up again to export. The menu follows the order the work happens in, one page at a time.
-Analyze holds one big Upload button; uploading opens Results. Help sits with Setup, so it is there
-before any file is loaded.
+Analyze holds one big Upload button; uploading opens Results. Settings and How to sit after a line at the end of the menu: they are about the app, not steps of
+the job (the Detronics convention, skill r14). Both work before any file is loaded.
 
 ### Projects and Google Drive
 Why: the survey repeats every 3 to 4 months, and a consultant runs it for several companies. The

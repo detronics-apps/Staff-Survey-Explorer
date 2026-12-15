@@ -1,8 +1,8 @@
 # Detronics Survey Explorer: skill sync
 
-Skill revision: r13
+Skill revision: r14
 
-Built on r13 (2026-12-15).
+Built on r13 (2026-12-15); r14 adopted the same day.
 
 Which revision of the detronics-app skill this app is in step with. To bring it up to date later:
 read this number, take every entry above it in the skill's CHANGELOG.md, run each entry's Detect
@@ -12,6 +12,7 @@ references/skill-revisions.md.
 ## Adopted
 
 - r13 - built on it
+- r14 - Settings and How to after the rule at the end of the menu
 
 ## Skipped, and why
 
