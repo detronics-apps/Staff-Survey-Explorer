@@ -1,8 +1,8 @@
 # Detronics Survey Explorer: skill sync
 
-Skill revision: r14
+Skill revision: r15
 
-Built on r13 (2026-12-15); r14 adopted the same day.
+Built on r13 (2026-12-15); r14 and r15 adopted the same day.
 
 Which revision of the detronics-app skill this app is in step with. To bring it up to date later:
 read this number, take every entry above it in the skill's CHANGELOG.md, run each entry's Detect
@@ -13,6 +13,7 @@ references/skill-revisions.md.
 
 - r13 - built on it
 - r14 - Settings and How to after the rule at the end of the menu
+- r15 - level bar rules scoped to `body > .modebar` (kept the old name; pinned by tests/syntax.test.js)
 
 ## Skipped, and why
 
