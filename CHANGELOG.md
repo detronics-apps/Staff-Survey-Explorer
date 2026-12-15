@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.6 - 2026-12-15
+- Explanations moved to Expert: the written findings K1, R1 and F1, and every "how to read this"
+  note in Results, now show only at Expert. Simple and Advanced show the charts without them.
+
 ## 1.2.5 - 2026-12-15
 - Simple level now shows K3, R2, R7, F2, C2, E2 and S2, and no longer R6 or F1 (both stay at
   Advanced). At Simple the flat views C2 and E2 take the full width; the 3D views and their options

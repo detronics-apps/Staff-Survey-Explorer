@@ -22,7 +22,8 @@ the app:
 2. **Analyze**: **Upload** the response sheet export (.xlsx), several rounds at once if you have them.
    No file yet? **Try it with made-up sample data**.
 3. **Results**: at Simple, what is working (K3), who may be at risk and whether it builds up (R2, R7), where to focus (F2),
-   how people split their tokens (C2, E2), whether what they value is what satisfies them (S2) and the action plan (N); every chart, filter and survey round at Advanced; the statistics at Expert. A level
+   how people split their tokens (C2, E2), whether what they value is what satisfies them (S2) and the action plan (N); every chart, filter and survey round at Advanced; the explanations (how to read each chart,
+   the written findings K1, R1, F1) and the statistics at Expert. A level
    only hides; no number changes. In **N · Action plan**, add what the company will change after each
    survey; every later survey is compared with that baseline.
 4. **Export**: the report pack for AI, as a **Written report** or a **Presentation**. Read the

@@ -23,6 +23,6 @@ export const QUICK_START = [
   { t: 'Set up your company', d: 'Fill in the company profile and download the Google Form (Setup and Settings in the menu). Just looking? Try the made-up sample data.' },
   { t: 'Upload the answers', d: 'When the answers are in, download the response sheet as .xlsx and press Upload in Analyze.' },
   { t: 'Read the results, then plan', d: 'Simple shows what is working, who may be at risk and whether it builds up, where to focus and what people value. Then add what you will change in N · Action plan (all in Results).' },
-  { t: 'Go deeper when you need to', d: 'Advanced adds every chart and the group filters; Expert adds the statistics and data checks.' },
+  { t: 'Go deeper when you need to', d: 'Advanced adds every chart and the group filters; Expert adds the explanations, the statistics and the data checks.' },
   { t: 'Let AI write the report or presentation', d: 'In Export: one file with the prompt, the totals and the anonymised written answers. Read it before you share it.' },
 ];

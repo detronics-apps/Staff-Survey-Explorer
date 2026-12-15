@@ -14,13 +14,13 @@ import { HOWTOS, FAQS, TILES, searchHelp } from './help.js';
 import { LICENCE, YEAR, TERMS, PRIVACY, IMPRINT, QUICK_START } from './legal.js';
 
 /* global XLSX */
-export const APP_VERSION = '1.2.5';
+export const APP_VERSION = '1.2.6';
 
 const COFFEE = 'https://buymeacoffee.com/detronics';
 const LEVEL_TEXT = {
   simple: 'Simple: the answer path in Results. What is working (K3), risk and its trend (R2, R7), where to focus (F2), the token splits (C2, E2), value against satisfaction (S2) and the action plan (N).',
-  advanced: 'Advanced: adds every chart, the group filters, survey rounds and the written explanations.',
-  expert: 'Expert: adds the statistical tables, the supporting analysis and the data checks. No number changes between levels.',
+  advanced: 'Advanced: adds every chart, the group filters, survey rounds and the written comments.',
+  expert: 'Expert: adds the explanations (how to read each chart, the written findings K1, R1 and F1), the statistical tables, the supporting analysis and the data checks. No number changes between levels.',
 };
 const THEME_GLYPH = { system: '◐', light: '☀', dark: '☾' };
 
