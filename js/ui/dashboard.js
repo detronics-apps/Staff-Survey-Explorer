@@ -424,7 +424,7 @@ function renderTern(div,kind){
   bindClick(div);
   if(!isCore)$('extraTernNote').markup=dropped?`${dropped} respondent(s) gave all 12 tokens to Acknowledgement and cannot be placed on this triangle.`:'';
 }
-window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(()=>{if(state.data){renderTern($('coreTern'),'core');renderTern($('extraTern'),'extra')}},250)});
+window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(resizePlots,250)});
 
 // strip / box plot per group for one numeric value
 function stripPlot(div,list,fn,ytitle,max,title){
@@ -1162,7 +1162,12 @@ export const isCensus=()=>census();
 /** Every loaded round as {date, label, m}, oldest first, for the action plan. */
 export function roundSeries(){return sortedRounds().map((r,i)=>({date:r.date,label:`Round ${i+1} (${roundLab(r)})`,m:roundMetrics(r.resp)}))}
 /** Plotly charts drawn while hidden by the detail level come out the wrong size: redraw at their real width. */
-export function resizePlots(){document.querySelectorAll('.js-plotly-plot').forEach(d=>{if(d.offsetParent)Plotly.Plots.resize(d)})}
+export function resizePlots(){
+  const done=[...document.querySelectorAll('.js-plotly-plot')].filter(d=>d.offsetParent).map(d=>Plotly.Plots.resize(d));
+  // the triangle's edge titles are placed in pixels for the width at draw time, so redraw them once the
+  // (debounced, asynchronous) resize has settled; drawn earlier they land inside the triangle
+  Promise.allSettled(done).then(()=>{if(state.data)for(const[id,k]of[['coreTern','core'],['extraTern','extra']])if($(id).offsetParent)renderTern($(id),k)});
+}
 
 /** The company profile changed: new order, themes and headcount; redraw the round on screen. */
 export function setProfile(p){

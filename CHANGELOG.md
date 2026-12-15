@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.8 - 2026-12-15
+- Fix: a grey box covered the top right of every chart, over titles and plots. The app's level bar
+  and Plotly's chart menu share the class name `modebar`, so the chart menus took the bar's grey
+  background and padding. The bar's rules now apply only to the bar itself; the chart menus are
+  Plotly's own again, shown only while the pointer is over a chart.
+- Fix: the edge titles of the C2 and E2 triangles slid inside the triangle after switching level,
+  because they were placed for the width the chart had before. They are now redrawn once the
+  chart has its new width.
+
 ## 1.2.7 - 2026-12-15
 - Fix: on a short page (Analyze, Export, Results before a survey is loaded) the footer stopped
   partway up the window. The open page now fills the space, so the footer sits at the bottom.

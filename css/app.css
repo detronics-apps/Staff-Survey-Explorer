@@ -8,7 +8,7 @@
 .btn-icon { width: 32px; height: 32px; padding: 0; border-radius: 50%; justify-content: center; font-size: 16px; }
 .brand__home { display: inline-flex; align-items: center; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent-strong); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-.modebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); background: var(--panel-2); border-bottom: 1px solid var(--border); font-size: 13px; }
+body > .modebar { /* "body >" keeps this off Plotly's own chart menu, which uses the same class */  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); background: var(--panel-2); border-bottom: 1px solid var(--border); font-size: 13px; }
 /* Projects and Google Drive */
 .btn-project { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
 .drive-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: 1512px; margin: 8px auto; padding: 10px 14px; background: var(--warn-soft); border: 1px solid var(--border); border-radius: 8px; width: calc(100% - 48px); box-sizing: border-box; }
@@ -129,11 +129,11 @@ mark { background: var(--warn-soft); color: inherit; }
   main#main section { padding: 14px 12px; }
   nav#nav { padding: 8px 10px; position: static; }
   .plot3d { height: 460px; }
-  .modebar, .statusbar { padding-left: 10px; padding-right: 10px; }
+  body > .modebar, .statusbar { padding-left: 10px; padding-right: 10px; }
   input, select, textarea { font-size: 16px; }
 }
 @media print {
-  .app-header, .modebar, .menubar, .statusbar, nav#nav, .app-footer, #drawer, #secHelp, #secReport { display: none !important; }
+  .app-header, body > .modebar, .menubar, .statusbar, nav#nav, .app-footer, #drawer, #secHelp, #secReport { display: none !important; }
   [data-min] { display: revert !important; }
 }
 
