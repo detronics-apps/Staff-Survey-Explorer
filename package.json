@@ -1,6 +1,6 @@
 {
   "name": "survey-explorer",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "Explore the Core Aspects and Extra Effort survey export in your browser and export an AI-ready report.",

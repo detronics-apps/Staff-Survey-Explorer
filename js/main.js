@@ -14,11 +14,11 @@ import { HOWTOS, FAQS, TILES, searchHelp } from './help.js';
 import { LICENCE, YEAR, TERMS, PRIVACY, IMPRINT, QUICK_START } from './legal.js';
 
 /* global XLSX */
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.2.1';
 
 const COFFEE = 'https://buymeacoffee.com/detronics';
 const LEVEL_TEXT = {
-  simple: 'Simple: the answer path. What is working (K), who may be at risk (R), the key findings (F) and the action plan (N), all in Results.
+  simple: 'Simple: the answer path. What is working (K), who may be at risk (R), the key findings (F) and the action plan (N), all in Results.',
   advanced: 'Advanced: adds every chart, the group filters, survey rounds and the written explanations.',
   expert: 'Expert: adds the statistical tables, the supporting analysis and the data checks. No number changes between levels.',
 };

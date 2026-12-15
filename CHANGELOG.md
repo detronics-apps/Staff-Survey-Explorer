@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 - 2026-12-15
+- Fix: 1.2.0 shipped with a broken quote in js/main.js, so the page stopped loading after the menu.
+  New test: every script under js/ must parse.
+
 ## 1.2.0 - 2026-12-15
 - A menu under the detail levels: Setup, Settings, Analyze (with Upload), Results and Export, one
   page at a time. Uploading opens Results.
