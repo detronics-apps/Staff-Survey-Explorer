@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 - 2026-12-15
+- Company profile: fields, level lists and their buttons line up; even spacing in the level boxes.
+- Set-up guide suggests repeating the survey every 3 to 4 months.
+
 ## 1.0.0 - 2026-12-15
 - First release: the survey dashboard as a Detronics app, with detail levels, report pack for AI,
   sample data, welcome, guide, legal footer and vendored libraries.
