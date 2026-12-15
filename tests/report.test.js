@@ -57,3 +57,17 @@ test('the company profile is described to the AI, and nothing about it is invent
   assert.match(withCo, /## About the company[\s\S]*- Name: Acme[\s\S]*- Staff: about 40[\s\S]*Role levels, lowest first: Junior → Senior/);
   assert.ok(!buildReport({ resp }).includes('## About the company'));
 });
+
+test('the action plan goes into the pack, compared with its baseline, worded as "after"', async () => {
+  const { actionPlan } = await import('../js/report.js');
+  const { PILLARS } = await import('../js/survey.js');
+  const m = (happy) => ({ n: 20, happy, sec: 0, flag: 0, sc: [30], pos: 1, neg: 1, nAns: 2, st: PILLARS.map(() => ({ sat: 1, op: 2 })) });
+  const series = [{ date: '2026-01-05', label: 'Round 1', m: m(5) }, { date: '2026-04-06', label: 'Round 2', m: m(9) }];
+  const md = actionPlan([{ id: 'a', title: 'Pay | review', detail: '', measure: 'happy', after: '2026-01-05', from: '2026-02-01', status: 'in place' }], series).join('\n');
+  assert.match(md, /## Action plan and what moved after it/);
+  assert.match(md, /Round 1 \(baseline\) \| 25% \(n=20\)/);
+  assert.match(md, /Round 2 \(1 after\) \| 45% \(n=20\) \| \+20 pts \(better\)/);
+  assert.match(md, /too early to judge/);
+  assert.doesNotMatch(md, /### Pay \| review/);
+  assert.deepEqual(actionPlan([], series), []);
+});

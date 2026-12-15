@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 - 2026-12-15
+- N · Action plan: record what changes after each survey and the measure it should move; every later
+  survey is compared with the baseline, with "too early to judge" until three surveys have passed.
+  Saved on this device, downloadable as .json, and included in the report for AI.
+
 ## 1.0.1 - 2026-12-15
 - Company profile: fields, level lists and their buttons line up; even spacing in the level boxes.
 - Set-up guide suggests repeating the survey every 3 to 4 months.

@@ -3,6 +3,7 @@
 // cannot be joined up. Pure: data in, text out.
 import { CORE, EXTRA, SAT, NA, VARS, MISSING, WARN_N, PILLARS, SAT_BANDS, RISK, KNOW_BANDS,
   pillarStats, keepTier, TIERS, satScore, riskOf, knowledge, bandOf, isSat, isDis, mean, mulberry32 } from './survey.js';
+import { impact, overlaps, valueText, deltaText, measureOf } from './actions.js';
 
 const QUESTIONS = {
   c5: 'Q5 – Why did you split your 10 Core Aspects tokens that way?',
@@ -37,6 +38,7 @@ Rules you must follow:
 5. Help the company decide; do not decide for it. Offer options and questions to ask staff, with what each would take, rather than verdicts or a single recommendation.
 6. "Flags" are early-warning signals from survey answers at one moment. Nobody said they are leaving. Talk about them only as counts.
 7. Plain English, short sentences, no statistics jargon. Explain any measure the first time you use it.
+8. Actions the company took are listed under "Action plan". Say what moved *after* each action, never that the action caused it: other things change between surveys too. A change often takes 2 to 3 surveys to show, so do not call an action a failure, or a success, on one survey. Where two actions aimed at the same measure at the same time, say the change cannot be put down to either.
 
 Write the report with these sections:
 1. Summary – five bullet points a busy manager can read in one minute.
@@ -46,7 +48,8 @@ Write the report with these sections:
 5. What people wrote – the main themes in the written answers, how many answers mention each, paraphrased, with positives and negatives kept apart.
 6. Differences between groups – only where every group has at least 3 people; say clearly when groups are too small to compare.
 7. Options and questions to ask staff – what the company could explore, and what it would need to find out first.
-8. Limits of this data – sample size, who did not answer, and anything else that should make readers careful.`;
+8. Action plan – if the data lists actions: what was done since earlier surveys and what moved after each, with how many surveys have passed. Leave this section out if there are no actions.
+9. Limits of this data – sample size, who did not answer, and anything else that should make readers careful.`;
 
 const SLIDES = `Make a presentation, not a written report: give a slide-by-slide outline the reader can paste into a presentation tool (or build the file directly if you can make slides). For each slide give a short title that states the message, three to five short bullet points, the chart or table to show (from the numbers in this file only) and one or two lines of speaker notes. Use these slides:
 1. Title – the survey name, the company, the round and how many people answered.
@@ -58,7 +61,8 @@ const SLIDES = `Make a presentation, not a written report: give a slide-by-slide
 7. What people wrote – the main themes, paraphrased, positives and negatives apart.
 8. Differences between groups – only where every group has at least 3 people.
 9. Options and questions to ask staff.
-10. Limits of this data.`;
+10. Action plan – what was done and what moved after it (only if the data lists actions).
+11. Limits of this data.`;
 
 /** The prompt for a written report or for a presentation outline (same rules, different output). */
 export function promptFor(format = 'report') {
@@ -80,7 +84,29 @@ function aboutCompany(c, headcount) {
 }
 
 /** Build the report pack. `seed` only sets the shuffle order of the written answers. */
-export function buildReport({ resp, headcount = 0, round = '', rounds = 1, date = new Date(), version = '', company = {}, format = 'report' }, seed = 1) {
+/** The action plan as Markdown: each action, its baseline and every survey since, compared with the baseline. */
+export function actionPlan(actions = [], series = []) {
+  if (!actions.length) return [];
+  const label = (d) => series.find((r) => r.date === d)?.label || d;
+  const out = ['## Action plan and what moved after it', '',
+    'What the company decided to change after earlier surveys. Each action is compared with the survey it was agreed after (the baseline); every later survey is compared with that same baseline. "pts" are percentage points. These show what moved after an action, not what caused it.', ''];
+  for (const a of actions) {
+    const r = impact(a, series), others = overlaps(a, actions, series);
+    out.push(`### ${a.title.replace(/[\r\n#|]+/g, ' ')}`, '',
+      `- Status: ${a.status}${a.from ? ` (put in place on ${a.from})` : ''}${a.after ? `; agreed after the survey of ${a.after}` : ''}.`,
+      `- Aims to move: ${measureOf(a.measure).label}.`,
+      ...(a.detail ? [`- Details: ${a.detail.replace(/\s+/g, ' ')}`] : []),
+      ...(others.length ? [`- Also aimed at this measure in the same time: ${others.map((o) => o.title).join(', ')}.`] : []), '');
+    if (r.base) out.push(table(['Survey', r.ms.label, 'Change since baseline'], [
+      [`${label(r.base.date)} (baseline)`, `${valueText(r.ms, r.base.v)} (n=${r.base.n})`, '–'],
+      ...r.after.map((x) => [`${label(x.date)} (${x.i} after)`, `${valueText(r.ms, x.v)} (n=${x.n})`,
+        `${deltaText(r.ms, x.d)}${x.better === null ? '' : x.better ? ' (better)' : ' (worse)'}${Number.isFinite(x.p) ? (x.p < 0.05 ? ', unlikely to be chance' : ', could be chance') : ''}`])]), '');
+    out.push(r.note, '');
+  }
+  return out;
+}
+
+export function buildReport({ resp, headcount = 0, round = '', rounds = 1, date = new Date(), version = '', company = {}, format = 'report', actions = [], series = [] }, seed = 1) {
   const n = resp.length, st = pillarStats(resp);
   st.forEach((x) => { x.tier = keepTier(x.sat, x.dis, x.nAns); });
   const out = [];
@@ -137,6 +163,8 @@ export function buildReport({ resp, headcount = 0, round = '', rounds = 1, date 
       return [c, String(L.length), pct(a.filter(isSat).length, a.length), pct(a.filter(isDis).length, a.length), f1(mean(s))];
     })), '');
   }
+
+  out.push(...actionPlan(actions, series));
 
   out.push('## Written answers (anonymise before use)', '',
     'Shuffled within each question, with no IDs and no background, so answers to different questions cannot be joined into one person. Remove names and identifying details before quoting anything.', '');

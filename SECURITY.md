@@ -35,7 +35,8 @@ the diff has been read. GitHub Pages republishes `main` in about a minute.
   spreadsheet cell slipped past `esc()`. `tests/markup.test.js` pins that.
 - **Shared origin is acceptable here.** The app stores no personal data: the survey is held in
   memory only. localStorage keeps the level, theme, a welcome timestamp, round dates and the company
-  profile (company name, staff count, levels, comment-theme words), all read back through `migrate()`.
+  profile (company name, staff count, levels, comment-theme words) and the action plan, all read back through `migrate()`.
+  A loaded action plan file goes through `migrateActions()`: known fields, length caps, real dates, known measures.
 - **The downloadable Apps Script** is built from the profile with every value `JSON.stringify`-ed, and
   a test parses it with hostile labels.
 - **Plotly's strict build** is used because the standard build needs `unsafe-eval`.

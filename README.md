@@ -24,7 +24,10 @@ One static page. No backend, no build step, no network requests once the page ha
    and the report for AI (X). **Advanced** adds every chart, the group filters and survey rounds.
    **Expert** adds the statistical tables, the supporting analysis and the data checks. A level only
    hides; no number changes.
-5. **X · Report for AI**: choose **Written report** or **Presentation**, preview, then download or
+5. **N · Action plan**: after each survey, add what the company will change, the measure it should
+   move and when it was put in place. Each later survey is compared with the survey it was agreed
+   after, so a change that takes 2 to 3 surveys to show is still seen. Download it as .json to keep it.
+6. **X · Report for AI**: choose **Written report** or **Presentation**, preview, then download or
    copy. Read the written answers before sharing.
 
 ## Running it locally
@@ -53,6 +56,7 @@ stored settings and the security baseline.
 | `js/report.js` | The report pack for AI: prompt, totals, shuffled anonymous answers. Pure. |
 | `js/markup.js` | Whitelist reader for the dashboard's markup strings. Pure. |
 | `js/sample.js` | Seeded made-up responses in the export's shape. Pure. |
+| `js/actions.js` | Action plan: measures, baseline, change per later survey, overlaps. Pure. |
 | `js/help.js`, `js/legal.js`, `js/state.js` | Guide and search, footer texts, remembered settings. Pure. |
 | `js/ui/dashboard.js` | Every chart, table and finding. |
 | `js/main.js` | Chrome, levels, welcome, guide, footer, report export. |
@@ -68,7 +72,7 @@ once the tests pass.
 The spreadsheet is read in the browser's memory and never stored or sent anywhere. The page
 loads nothing from other sites. This device remembers the detail level, theme, whether the welcome was
 seen, the week set for each survey round, and the company profile (name, staff count, levels,
-comment themes) — never survey answers. Wherever a respondent ID (P1, P2…) is
+comment themes) and the action plan — never survey answers. Wherever a respondent ID (P1, P2…) is
 shown, position, experience and tenure are replaced by one "knowledge at stake" band, so the three
 are never shown together next to an ID. The report pack has no IDs at all, and its written answers
 are shuffled per question. **Never commit a survey export to this repository** (`.gitignore` blocks

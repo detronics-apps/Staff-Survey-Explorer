@@ -1,5 +1,7 @@
 // The few settings this device remembers. The survey data itself is never stored.
 // Everything read back from storage is untrusted and goes through migrate().
+import { migrateActions } from './actions.js';
+
 const KEY = 'survey-explorer';
 
 export const THEMES = ['system', 'light', 'dark'];
@@ -11,6 +13,7 @@ export const LEVELS = ['simple', 'advanced', 'expert'];
 export const defaults = {
   theme: 'system', level: 'simple', welcomed: '',
   company: { name: '', kind: '', headcount: 0, years: 0, levels: { pos: [], exp: [], ten: [] }, themes: null },
+  actions: [],
 };
 
 export const state = structuredClone(defaults);
@@ -33,6 +36,7 @@ export function migrate(incoming) {
         .map((t) => ({ name: str(t.name, 60), words: list(t.words, 60, 40) })) : null,
     };
   }
+  out.actions = migrateActions(incoming.actions);
   if (typeof incoming.welcomed === 'string' && /^\d{4}-\d\d-\d\d/.test(incoming.welcomed)) out.welcomed = incoming.welcomed.slice(0, 24);
   return out;
 }

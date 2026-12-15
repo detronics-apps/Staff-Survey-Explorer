@@ -12,6 +12,7 @@ export const ALIASES = {
   senior: 'position experience group filter', filter: 'group chips colour', upload: 'load export file', open: 'load export file',
   excel: 'load export file xlsx', spreadsheet: 'load export file xlsx', '30': 'neutral score', score: 'weighted satisfaction',
   anonymous: 'privacy ids anonymise', names: 'privacy ids anonymise', private: 'privacy', privacy: 'privacy ids',
+  action: 'action plan measure baseline', plan: 'action plan', actions: 'action plan', impact: 'action plan after baseline', delta: 'action plan change baseline', effect: 'action plan after baseline', 'did it work': 'action plan after baseline', improve: 'action plan',
   compare: 'rounds over time trend', 'over time': 'rounds trend', previous: 'rounds trend', simple: 'level', expert: 'level', advanced: 'level',
   comments: 'written explanations themes', wrote: 'written explanations themes', quotes: 'written explanations anonymise',
 };
@@ -28,6 +29,7 @@ export const HOWTOS = [
   { q: 'Have an AI write the report', tags: 'report prompt export download ai', a: 'Open X · Report for AI and press Download report pack (or Copy). Read the written answers in the preview first and delete anything that could identify a person. Then paste the whole file into an AI assistant your company allows; the prompt at the top tells it how to write the report and to keep everyone anonymous.' },
   { q: 'Look at one group only (for example juniors)', tags: 'filter group chips position experience colour', a: 'Switch to Advanced. Choose the variable under Colour & group by, then click the coloured chips to switch groups off and on. Every chart and finding follows the filter. Reset all filters puts everything back.' },
   { q: 'Compare with an earlier survey round', tags: 'rounds trend over time compare', a: 'Load both exports at once, or use Add another round… in T · Over time (Advanced). Set the week each round went out. T compares group totals per round; people are never matched between rounds.' },
+  { q: 'Record the action plan and see what moved after it', tags: 'action plan measure baseline impact change delta after', a: 'Open N · Action plan and press Add action. Name what will change, pick the measure it should move (for example Happy overall, or Pay: opinions satisfied), choose the survey it was agreed after and, once it is done, the date it was put in place. When the next exports are loaded, each action shows its measure at the baseline survey and at every survey since, all compared with the baseline. Download the plan (.json) to keep it or hand it on; it also goes into the report for AI.' },
   { q: 'Read the written answers by theme', tags: 'written explanations themes comments', a: 'At Advanced, open W · Written explanations. Pick a question, search for a word, or click a theme chip. Themes are found by keywords, so read each comment before counting it.' },
   { q: 'Show more or less detail', tags: 'level simple advanced expert', a: 'Use the Simple · Advanced · Expert bar under the header. Simple shows the answer path: strengths (K), retention risk (R), key findings (F) and the AI report. Advanced adds every chart and the group filters. Expert adds the statistical tables and the data checks. A level only hides; no number changes.' },
 ];
@@ -38,12 +40,14 @@ export const FAQS = [
   { q: 'Can someone be identified from this page?', tags: 'privacy ids anonymise names', a: 'People appear only as P1, P2… in spreadsheet row order. Wherever an ID is shown, position, experience and tenure are replaced by one "knowledge at stake" band, because the three together could point to one person in a small company. Charts have no labels on the dots. The AI report has no IDs at all.' },
   { q: 'Is my data uploaded anywhere?', tags: 'privacy upload data', a: 'No. The page makes no network requests after it loads. The spreadsheet is read in this browser and forgotten when you close the tab. Only your choice of level, theme and whether you have seen the welcome are remembered on this device.' },
   { q: 'Why does a small group say "too few"?', tags: 'small group n too few', a: 'With fewer than 3 people a group describes individuals, not a pattern, so the app marks it and the report leaves it out. Groups of 3–4 are marked very small.' },
+  { q: 'An action shows no change yet. Did it fail?', tags: 'action plan no change impact too early baseline', a: 'Not necessarily. A change often takes 2 to 3 surveys to show: people notice it, then believe it, then answer differently. N says “too early to judge” until three surveys have passed. Even then it shows what moved after the action, not what it caused: people joining and leaving, or another action aimed at the same measure, move the numbers too, and N names any such action.' },
   { q: 'Why does the report shuffle the written answers?', tags: 'report written anonymise shuffle', a: 'So that one person’s four answers cannot be read together and recognised. Each question’s answers are listed in a random order, with no IDs or background.' },
 ];
 
 export const TILES = [
   { t: 'Report for AI', d: 'One file with the prompt, the totals and the anonymised written answers.' },
   { t: 'Three levels', d: 'Simple for the answer, Advanced for the charts, Expert for the statistics.' },
+  { t: 'Action plan', d: 'What you changed after each survey, followed against its baseline for the next three surveys.' },
   { t: 'Survey rounds', d: 'Load each export as a round to see change over time, by group totals only.' },
   { t: 'Sample data', d: 'Made-up responses to try every chart without a real file.' },
   { t: 'Privacy by design', d: 'IDs never sit next to position, experience and tenure together.' },

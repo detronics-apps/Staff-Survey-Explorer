@@ -24,7 +24,7 @@ organisations with an HR analytics team, and not a tool for judging individuals.
 
 What people value (tokens split over pay, type of work and culture) against how satisfied they
 are with each; how extra effort should be rewarded; experience, position and time at the company;
-how small the groups are; whether a pattern could be chance; and change between survey rounds.
+how small the groups are; whether a pattern could be chance; change between survey rounds; and what the company did about it, followed for the next three surveys.
 
 ## How it compares
 
@@ -38,6 +38,9 @@ they would trade. Weigh unhappiness more than happiness. And a person's answers 
 experience and tenure is often enough to name them, so never show all of those together.
 
 ## What to watch going forward
+
+Whether the actions in the plan move their measures over the next two or three surveys, without
+reading one survey as a verdict.
 
 The next survey round: whether pay and money-reward dissatisfaction still grows with career stage,
 and whether the strengths stay strengths.
@@ -55,3 +58,4 @@ pack, checked against the original so every number stayed the same.
 3. Switch to Expert: the statistics appear, the numbers do not change.
 4. The report pack preview: no IDs, answers shuffled, the prompt's anonymity rules.
 5. Paste into an AI, the report appears.
+6. The action plan: an action agreed after round 1, the next rounds filling in against its baseline, "too early to judge" until the third.

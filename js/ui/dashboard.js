@@ -181,6 +181,7 @@ function renderRounds(){
   $('roundsTable').querySelectorAll('[data-rm]').forEach(el=>el.onclick=()=>removeRound(state.rounds[+el.dataset.rm]));
   $('roundMsg').textContent=state.roundMsg||'';
   renderTrend();
+  document.dispatchEvent(new Event('survey:rounds'));
 }
 const careerLab=()=>{const c=VARS.exp.cats,k=careerSplit();return c.length<2?'experience':`up to ${c[k-1]} vs ${c[k]} and more`};
 function renderTrend(){
@@ -1156,6 +1157,10 @@ export function reportInput(){
   if(!state.data)return null;
   return {resp:state.data.resp,headcount:+$('headcount').value||0,round:state.cur?roundLab(state.cur):'',rounds:state.rounds.length};
 }
+/** True when at least 80% of staff answered: changes then read as 'clear' or 'rests on a few people'. */
+export const isCensus=()=>census();
+/** Every loaded round as {date, label, m}, oldest first, for the action plan. */
+export function roundSeries(){return sortedRounds().map((r,i)=>({date:r.date,label:`Round ${i+1} (${roundLab(r)})`,m:roundMetrics(r.resp)}))}
 /** Plotly charts drawn while hidden by the detail level come out the wrong size: redraw at their real width. */
 export function resizePlots(){document.querySelectorAll('.js-plotly-plot').forEach(d=>{if(d.offsetParent)Plotly.Plots.resize(d)})}
 

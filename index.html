@@ -38,6 +38,7 @@
   <a href="#scorePlot">R5 · Satisfaction score</a>
   <a href="#quadRisk" data-min="advanced">R6 · Impact vs risk</a>
   <a href="#secFindings"><b>F · Findings &amp; statistics</b></a>
+  <a href="#secActions"><b>N · Action plan</b></a>
   <a href="#secBackground" data-min="advanced">B · Professional Background</a>
   <a href="#secAnalysis" data-min="expert">A · Supporting analysis</a>
   <a href="#secCore" data-min="advanced">C · Core Aspects</a>
@@ -84,7 +85,8 @@
     <li><b>Load it here</b> with <b>Load export…</b> (or drop it on the page). Check P · Company profile once more: any answer that is not one of your levels is listed there.</li>
     <li><b>Read the results:</b> K (what is working), R (who may be at risk, as counts) and F (key findings). Switch to Advanced or Expert for the charts and statistics.</li>
     <li><b>Have AI write the report or make the presentation:</b> in X · Report for AI choose <b>Written report</b> or <b>Presentation</b>, download the pack, read the written answers and remove anything that could identify someone, then paste the whole file into an AI assistant your company allows for staff data. For slides, ask it to make a PowerPoint or Google Slides file, or paste its slide outline into your presentation tool.</li>
-    <li><b>Repeat</b> every 3 to 4 months with the same form, and load all the exports together to see the change (T).</li>
+    <li><b>Agree the action plan:</b> in N · Action plan, add what the company will change, the measure it should move and when it is put in place.</li>
+    <li><b>Repeat</b> every 3 to 4 months with the same form, and load all the exports together: N shows what moved after each action, and T the change over time.</li>
   </ol>
 </details>
 
@@ -246,6 +248,17 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   21 tests are run on token answers and 21 on satisfaction, so a few results under 0.05 would be expected by chance alone. Treat a single small p-value as a lead, not a finding.</div>
   <div class="tablewrap" id="kwTable" style="max-height:none"></div>
   </div>
+</section>
+
+<section id="secActions">
+  <h2><span class="code">N</span> Action plan: what you changed, and what moved after it</h2>
+  <p class="lead">After each survey, write down what the company will change and which measure it should move. Each action is followed from the survey it was agreed after (the <b>baseline</b>) through every later survey, so you can see the change one, two and three surveys on. A change often takes <b>2 to 3 surveys</b> to show, so a flat first result is not a failure. Other things change between surveys too (people join and leave, the market moves), so this shows what moved <b>after</b> an action, not what it caused.</p>
+  <div id="actionsList"></div>
+  <div id="actionForm"></div>
+  <p class="report-actions"><button type="button" class="btn" data-action="actions-download">Download action plan (.json)</button>
+    <label class="btn">Load action plan…<input id="actionsInput" type="file" accept=".json,application/json" hidden></label>
+    <span id="actionsMsg" class="muted"></span></p>
+  <div class="note">The action plan is kept on this device. Download it to keep a copy, to move it to another computer, or to share it with whoever runs the next survey; loading a plan adds its actions to the ones here. It goes into the report for AI, so the AI can describe what was done and what moved since.</div>
 </section>
 
 <section id="secBackground" data-min="advanced">

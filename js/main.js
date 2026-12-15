@@ -2,7 +2,8 @@
 // The dashboard itself lives in ui/dashboard.js.
 import { load, save, state, LEVELS } from './state.js';
 import { el, icon, clear, download, toast } from './ui/dom.js';
-import { loadArrayBuffer, reportInput, resizePlots, setProfile, currentCategories } from './ui/dashboard.js';
+import { loadArrayBuffer, reportInput, resizePlots, setProfile, currentCategories, roundSeries, isCensus } from './ui/dashboard.js';
+import { MEASURES, STATUSES, SETTLE, measureOf, impact, overlaps, migrateActions, valueText, deltaText } from './actions.js';
 import { appsScript, formText, exportHeaders, levelsOr, FORM_TITLE } from './form.js';
 import { DEFAULT_THEMES, wordsOf } from './themes.js';
 import { buildReport } from './report.js';
@@ -11,11 +12,11 @@ import { HOWTOS, FAQS, TILES, searchHelp } from './help.js';
 import { LICENCE, YEAR, TERMS, PRIVACY, IMPRINT, QUICK_START } from './legal.js';
 
 /* global XLSX */
-export const APP_VERSION = '1.0.1';
+export const APP_VERSION = '1.1.0';
 
 const COFFEE = 'https://buymeacoffee.com/detronics';
 const LEVEL_TEXT = {
-  simple: 'Simple: the answer path. What is working (K), who may be at risk (R), the key findings (F) and the report for AI.',
+  simple: 'Simple: the answer path. What is working (K), who may be at risk (R), the key findings (F), the action plan (N) and the report for AI.',
   advanced: 'Advanced: adds every chart, the group filters, survey rounds and the written explanations.',
   expert: 'Expert: adds the statistical tables, the supporting analysis and the data checks. No number changes between levels.',
 };
@@ -118,7 +119,7 @@ function loadSample() {
 }
 
 const reportFormat = () => document.querySelector('input[name="reportFormat"]:checked')?.value || 'report';
-const reportArgs = (input) => ({ ...input, version: APP_VERSION, company: state.company, format: reportFormat() });
+const reportArgs = (input) => ({ ...input, version: APP_VERSION, company: state.company, format: reportFormat(), actions: state.actions, series: roundSeries() });
 
 function currentReport() {
   const input = reportInput();
@@ -201,6 +202,93 @@ function wireProfile() {
   }
 }
 
+// ---- Action plan ------------------------------------------------------------------------------
+let editing = null; // id of the action in the form, 'new' for a new one, null for none
+const fmtDate = (d) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
+
+function commitActions() { save(); renderActions(); refreshReport(); }
+
+function impactTable(a, rounds) {
+  const r = impact(a, rounds), word = (p) => (Number.isFinite(p) ? (p < 0.05 ? (isCensus() ? 'clear change' : 'likely real') : (isCensus() ? 'rests on a few people' : 'could be chance')) : '');
+  const label = (date) => rounds.find((x) => x.date === date)?.label || fmtDate(date);
+  const others = overlaps(a, state.actions, rounds);
+  return [
+    r.base ? el('div', { class: 'tablewrap' }, [el('table', {}, [
+      el('tr', {}, [el('th', { text: 'Survey' }), el('th', { class: 'num', text: r.ms.label }), el('th', { text: 'Change since the baseline' })]),
+      el('tr', {}, [el('td', {}, [label(r.base.date), el('span', { class: 'muted', text: ' · baseline' })]), el('td', { class: 'num', text: `${valueText(r.ms, r.base.v)} (n=${r.base.n})` }), el('td', { class: 'muted', text: '–' })]),
+      ...r.after.map((x) => el('tr', {}, [
+        el('td', {}, [label(x.date), el('span', { class: 'muted', text: ` · ${x.i} survey${x.i > 1 ? 's' : ''} after` })]),
+        el('td', { class: 'num', text: `${valueText(r.ms, x.v)} (n=${x.n})` }),
+        el('td', {}, [el('b', { class: x.better === null ? 'muted' : x.better ? 'delta-good' : 'delta-bad', text: `${x.better === null ? '→' : x.d > 0 ? '▲' : '▼'} ${deltaText(r.ms, x.d)}` }),
+          word(x.p) ? el('span', { class: `tag ${x.p < 0.05 ? 'clear' : 'nodata'}`, text: word(x.p) }) : null])])),
+    ])]) : null,
+    el('p', { class: r.after.length >= SETTLE ? 'muted' : 'note', text: r.note }),
+    others.length ? el('p', { class: 'warn', text: `Also aimed at this measure in the same time: ${others.map((o) => o.title).join(', ')}. The change cannot be put down to one of them.` }) : null,
+  ];
+}
+
+function actionForm(rounds) {
+  if (!editing) return el('p', {}, [el('button', { type: 'button', class: 'btn btn-primary', text: 'Add action', on: { click: () => { editing = 'new'; renderActions(); document.getElementById('actTitle')?.focus(); } } })]);
+  const a = state.actions.find((x) => x.id === editing) || { title: '', detail: '', measure: 'happy', after: rounds.length ? rounds[rounds.length - 1].date : '', from: '', status: 'planned' };
+  const afterOpts = [{ value: '', label: 'No survey yet / not loaded' }, ...rounds.map((r) => ({ value: r.date, label: r.label }))];
+  if (a.after && !rounds.some((r) => r.date === a.after)) afterOpts.push({ value: a.after, label: `${fmtDate(a.after)} (not loaded)` });
+  const f = {
+    title: el('input', { type: 'text', id: 'actTitle', maxlength: 120, value: a.title, placeholder: 'For example: pay review for early-career staff' }),
+    detail: el('textarea', { rows: 3, maxlength: 1000, value: a.detail, placeholder: 'What exactly changes, for whom, and how you will know it happened' }),
+    measure: el('select', {}, MEASURES.map((m) => el('option', { value: m.k, text: m.label, selected: m.k === a.measure }))),
+    after: el('select', {}, afterOpts.map((o) => el('option', { value: o.value, text: o.label, selected: o.value === a.after }))),
+    from: el('input', { type: 'date', value: a.from }),
+    status: el('select', {}, STATUSES.map((s) => el('option', { value: s, text: s[0].toUpperCase() + s.slice(1), selected: s === a.status }))),
+  };
+  const msg = el('span', { class: 'muted' });
+  const saveIt = () => {
+    const [clean] = migrateActions([{ id: a.id || Date.now().toString(36), title: f.title.value, detail: f.detail.value, measure: f.measure.value, after: f.after.value, from: f.from.value, status: f.status.value }]);
+    if (!clean) { msg.textContent = 'Give the action a short name first.'; f.title.focus(); return; }
+    state.actions = a.id ? state.actions.map((x) => (x.id === a.id ? clean : x)) : [...state.actions, clean];
+    editing = null; document.activeElement?.blur(); commitActions();
+  };
+  const lab = (t, c, hint) => el('label', {}, [t, hint ? el('span', { class: 'muted', text: hint }) : null, c]);
+  return el('div', { class: 'action-form card' }, [
+    el('h3', { text: a.id ? 'Edit action' : 'New action' }),
+    el('div', { class: 'profile-grid' }, [
+      lab('What will change', f.title), lab('Measure it should move', f.measure),
+      lab('Agreed after the survey of', f.after, '(the baseline)'), lab('Put in place on', f.from, '(leave empty while planned)'), lab('Status', f.status)]),
+    lab('Details', f.detail, '(optional)'),
+    el('p', { class: 'report-actions' }, [
+      el('button', { type: 'button', class: 'btn btn-primary', text: a.id ? 'Save action' : 'Add action', on: { click: saveIt } }),
+      el('button', { type: 'button', class: 'btn', text: 'Cancel', on: { click: () => { editing = null; document.activeElement?.blur(); renderActions(); } } }), msg]),
+  ]);
+}
+
+function renderActions() {
+  const rounds = roundSeries();
+  const list = [...state.actions].sort((x, y) => ((x.after || x.from || '9') < (y.after || y.from || '9') ? -1 : 1));
+  document.getElementById('actionsList').replaceChildren(...(list.length ? list.map((a) => el('div', { class: 'card action-card', dataset: { field: 'action-' + a.id } }, [
+    el('div', { class: 'action-head' }, [el('h3', { text: a.title }), el('span', { class: `tag ${a.status === 'in place' ? 'clear' : 'nodata'}`, text: a.status })]),
+    el('p', { class: 'muted', text: [`Aims to move: ${measureOf(a.measure).label}`, a.after ? `agreed after the survey of ${fmtDate(a.after)}` : '', a.from ? `in place from ${fmtDate(a.from)}` : ''].filter(Boolean).join(' · ') }),
+    a.detail ? el('p', { text: a.detail }) : null,
+    ...impactTable(a, rounds),
+    el('p', { class: 'report-actions' }, [
+      el('button', { type: 'button', class: 'btn', text: 'Edit action', on: { click: () => { editing = a.id; renderActions(); document.getElementById('actTitle')?.focus(); } } }),
+      el('button', { type: 'button', class: 'btn', text: 'Remove action', on: { click: () => { if (confirm(`Remove “${a.title}” from the action plan?`)) { state.actions = state.actions.filter((x) => x.id !== a.id); if (editing === a.id) editing = null; commitActions(); } } } })]),
+  ])) : [el('p', { class: 'muted', text: rounds.length ? 'No actions yet. After you have read the results, add what the company will change.' : 'No actions yet. Load an export to compare against, or add the plan now and load the surveys later.' })]));
+  document.getElementById('actionForm').replaceChildren(actionForm(rounds));
+}
+
+async function loadActions(file) {
+  const msg = document.getElementById('actionsMsg');
+  try {
+    if (file.size > 1e6) throw new Error('too large');
+    const data = JSON.parse(await file.text());
+    const incoming = migrateActions(Array.isArray(data) ? data : data?.actions);
+    const ids = new Set(state.actions.map((a) => a.id));
+    const added = incoming.filter((a) => !ids.has(a.id));
+    state.actions = [...state.actions, ...added];
+    commitActions();
+    msg.textContent = `Loaded ${added.length} action${added.length === 1 ? '' : 's'}${incoming.length > added.length ? ` (${incoming.length - added.length} already here)` : ''}.`;
+  } catch { msg.textContent = 'That file is not an action plan from this app.'; }
+}
+
 function formDownload(kind) {
   const L = levelsOr(state.company.levels), slug = FORM_TITLE.replace(/\W+/g, '-');
   if (kind === 'form-script') download(new Blob([appsScript(L, state.company.name)], { type: 'text/plain' }), `${slug}-create-form.gs`);
@@ -227,6 +315,7 @@ function wire() {
     if (!a) return;
     if (a === 'sample') loadSample();
     if (a.startsWith('form-')) formDownload(a);
+    if (a === 'actions-download') { download(new Blob([JSON.stringify({ app: 'Survey Explorer action plan', version: APP_VERSION, actions: state.actions }, null, 2)], { type: 'application/json' }), `Survey action plan ${new Date().toISOString().slice(0, 10)}.json`); document.getElementById('actionsMsg').textContent = 'Downloaded.'; }
     if (a === 'goto-report') document.getElementById('secReport').scrollIntoView({ behavior: 'smooth' });
     if (a === 'report-download' || a === 'report-copy') {
       const text = currentReport();
@@ -243,6 +332,8 @@ function wire() {
     if (!folded && reportInput()) { folded = true; document.getElementById('secSetup').open = false; document.getElementById('secProfile').open = false; }
     if (!document.getElementById('secProfile').contains(document.activeElement)) renderProfile();
   });
+  document.addEventListener('survey:rounds', () => { if (!document.getElementById('secActions').contains(document.activeElement)) renderActions(); });
+  document.getElementById('actionsInput').addEventListener('change', (e) => { if (e.target.files[0]) loadActions(e.target.files[0]); e.target.value = ''; });
   document.querySelectorAll('input[name="reportFormat"]').forEach((r) => r.addEventListener('change', refreshReport));
   wireProfile();
   document.getElementById('helpSearch').addEventListener('input', renderHelp);
@@ -258,6 +349,7 @@ function init() {
   renderHelp();
   setProfile(state.company);
   renderProfile();
+  renderActions();
   refreshReport();
   wire();
   if (!state.welcomed) welcome();

@@ -62,6 +62,20 @@ Decided against: hosting one shared form (answers would pass through someone els
 ### Report or presentation
 The same rules in the prompt; the output is either a written report or a slide-by-slide outline.
 
+### Action plan (N)
+Why: a survey is only worth running if something changes after it, and the next survey should say
+whether the thing that changed moved anything. Each action names the measure it should move, the
+survey it was agreed after (the baseline) and when it was put in place. Every later survey is
+compared with that baseline, not with the survey before it, because a change often takes 2 to 3
+surveys to show; until three surveys have passed it says "too early to judge".
+Decisions: the wording is "what moved after", never "the effect of": people come and go and other
+things change between surveys. Two actions aimed at the same measure at the same time are named
+together, since the change cannot be split between them. The plan lives on the device and travels
+as a .json file; it goes into the report for AI with the same "after, not because" rule.
+Decided against: a score for whether an action "worked" (that is a verdict, and the app does not
+give verdicts).
+Show it: load two sample rounds, add an action agreed after round 1, watch the table fill in.
+
 ### Sample data
 Why: a first-time visitor needs to see it work without a real file, and the tests need an export.
 28 made-up, seeded respondents in the export's exact column shape. Real data replaces it.

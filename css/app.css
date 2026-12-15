@@ -145,3 +145,17 @@ mark { background: var(--warn-soft); color: inherit; }
 .report-format { border: 1px solid var(--border); border-radius: 8px; display: flex; gap: 18px; flex-wrap: wrap; padding: 8px 12px; margin: 10px 0; }
 .report-format label { display: flex; gap: 6px; align-items: center; min-height: 36px; }
 @media (max-width: 640px) { .theme-row { grid-template-columns: 1fr; } .setup-box { padding: 12px; } }
+/* N · Action plan */
+#actionsList { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; }
+.action-card { display: flex; flex-direction: column; gap: 6px; }
+.action-card p, .action-card h3 { margin: 0; }
+.action-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.action-card .tag { margin-left: 6px; }
+.delta-good { color: var(--ok); }
+.delta-bad { color: var(--danger); }
+.action-form { display: flex; flex-direction: column; gap: 10px; }
+.action-form h3, .action-form p { margin: 0; }
+.action-form > label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.action-form > label .muted, .action-form label .muted { font-weight: 400; }
+.action-form select, .action-form textarea { font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); min-height: 36px; }
+.action-card .report-actions, .action-form .report-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
