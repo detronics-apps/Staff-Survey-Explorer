@@ -14,7 +14,7 @@ import { HOWTOS, FAQS, TILES, searchHelp } from './help.js';
 import { LICENCE, YEAR, TERMS, PRIVACY, IMPRINT, QUICK_START } from './legal.js';
 
 /* global XLSX */
-export const APP_VERSION = '1.2.3';
+export const APP_VERSION = '1.2.4';
 
 const COFFEE = 'https://buymeacoffee.com/detronics';
 const LEVEL_TEXT = {

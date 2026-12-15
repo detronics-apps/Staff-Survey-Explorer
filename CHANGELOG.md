@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.4 - 2026-12-15
+- Retention risk sections numbered down the page: the risk trend is now R2 (was R7), and the old
+  R2–R6 are R3–R7. Every cross-reference follows.
+- Removed the S1 chart: it showed the same answers as K3, which also pools them and gives the
+  ratio. S now starts with the by-group view (S1), then S2 and S3.
+
 ## 1.2.3 - 2026-12-15
 - Menu: Setup · Analyze · Results · Export, then after a line Settings · How to (the Detronics
   convention, skill r14). How to has its own page.

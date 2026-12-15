@@ -111,9 +111,9 @@
   <a href="#secRounds" data-min="advanced"><b>T · Over time</b></a>
   <a href="#secKeep"><b>K · Strengths to keep</b></a>
   <a href="#secRisk"><b>R · Retention risk</b></a>
-  <a href="#secTrend" data-min="advanced">R7 · Risk trend</a>
-  <a href="#scorePlot">R5 · Satisfaction score</a>
-  <a href="#quadRisk" data-min="advanced">R6 · Impact vs risk</a>
+  <a href="#secTrend" data-min="advanced">R2 · Risk trend</a>
+  <a href="#scorePlot">R6 · Satisfaction score</a>
+  <a href="#quadRisk" data-min="advanced">R7 · Impact vs risk</a>
   <a href="#secFindings"><b>F · Findings &amp; statistics</b></a>
   <a href="#secActions"><b>N · Action plan</b></a>
   <a href="#secBackground" data-min="advanced">B · Professional Background</a>
@@ -174,7 +174,7 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
     <div class="note">Share of opinions that are satisfied, with neutral answers left out (the same measure as K2). Above the 4 : 1 line is a <b>Strength</b>, between the lines <b>Mixed</b>, below 2 : 1 a <b>Problem</b>. Open circles mark rounds where fewer than 15 people had an opinion on that pillar. Hover for the counts.</div>
     <h3><span class="code">T3</span> Weighted satisfaction by group over time</h3>
     <div id="trendGroups" class="plot" style="height:400px"></div>
-    <div class="note">Average weighted satisfaction score (10–50, 30 = neutral, see R5) per group of the <b>Colour &amp; group by</b> variable (preference groups are recomputed each round, so experience is used instead). The black dashed line is everyone. Open circles mark groups with fewer than 5 people in that round: do not read much into them. These are group averages, never individuals.</div>
+    <div class="note">Average weighted satisfaction score (10–50, 30 = neutral, see R6) per group of the <b>Colour &amp; group by</b> variable (preference groups are recomputed each round, so experience is used instead). The black dashed line is everyone. Open circles mark groups with fewer than 5 people in that round: do not read much into them. These are group averages, never individuals.</div>
     <h3><span class="code">T4</span> What people value over time</h3>
     <div id="trendValue" class="plot" style="height:380px"></div>
     <div class="note">Average share of tokens given to each pillar (core aspects out of 10, extra effort rewards out of 12, both shown as a % so they fit one scale). Solid lines are core aspects, dashed lines are extra effort rewards. A shift here means priorities changed, which may change what to work on next.</div>
@@ -199,7 +199,7 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   <p id="keepSatHead" style="max-width:1100px;font-size:15px"></p>
   <div class="legend-inline" id="keepSatLegend"></div>
   <div id="keepSat" class="plot" style="height:420px"></div>
-  <div class="note">The same answers as S1, shown as a share of each row so the rows can be compared, with an extra top row that pools every satisfaction answer from everyone. The numbers inside the bars are answers. Blue is satisfied (Mostly or Very), grey is neutral, red is dissatisfied.</div>
+  <div class="note">Every satisfaction answer per pillar, shown as a share of each row so the rows can be compared, with an extra top row that pools every satisfaction answer from everyone. The numbers inside the bars are answers. Blue is satisfied (Mostly or Very), grey is neutral, red is dissatisfied.</div>
   </div>
 </section>
 
@@ -210,20 +210,20 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   <h3><span class="code">R1</span> What to take into account</h3>
   <ul class="find" id="riskFindings"></ul>
   <div data-min="advanced">
-  <h3 id="secTrend"><span class="code">R7</span> Trend: does risk build up over time?</h3>
+  <h3 id="secTrend"><span class="code">R2</span> Trend: does risk build up over time?</h3>
   <div class="opts"><label>Show by <select id="trendVar"><option value="ten">Time at the company</option><option value="exp">Years of experience</option><option value="pos">Position</option><option value="know">Knowledge at stake</option></select></label></div>
   <p id="trendHead" style="max-width:1100px;font-size:15px"></p>
   <div id="trendPlot" class="plot" style="height:420px"></div>
   <div class="note">Each bar is one group, from newest/most junior on the left to longest/most senior on the right, and shows the <b>share</b> of its people with each risk flag (the small numbers at the top of each colour are people; n under each bar is the group size). The thick black line and the boxed numbers are the group’s average weighted satisfaction, the main thing to read (right-hand scale; the dotted line is neutral, 30). The trend test (Spearman’s ρ with a permutation p-value, as in F) checks whether satisfaction falls consistently as the groups go up, or whether a pattern this strong could easily come from chance with this many people.
   <br><b>How to read it, and what it does not show.</b> This is a snapshot of different people at different stages, not the same people followed over time. It cannot say <i>why</i> satisfaction drops: possible reasons include pay not keeping pace, the same client or type of work for years, or a different intake in earlier years. It also only sees people who stayed: people who were unhappy and already left are missing, so if anything the real pattern could be stronger. Groups with fewer than 3 people are marked and should not be read on their own.</div>
-  <h3><span class="code">R2</span> What experience is at stake</h3>
-  <div class="note">Each bar is a group of people; the colours show how many in it carry each risk flag. The first chart groups people by <b>knowledge at stake</b> (see R4 for how it is estimated): red and orange on the right-hand bars are the losses that would cost the most. The other two charts split the same flags by experience and by time at the company.</div>
+  <h3><span class="code">R3</span> What experience is at stake</h3>
+  <div class="note">Each bar is a group of people; the colours show how many in it carry each risk flag. The first chart groups people by <b>knowledge at stake</b> (see R5 for how it is estimated): red and orange on the right-hand bars are the losses that would cost the most. The other two charts split the same flags by experience and by time at the company.</div>
   <div id="riskKnow" class="plot" style="height:360px;margin-bottom:12px"></div>
   <div class="grid2" style="grid-template-columns:1fr 1fr"><div id="riskExp" class="plot" style="height:340px"></div><div id="riskTen" class="plot" style="height:340px"></div></div>
-  <h3><span class="code">R3</span> Valued but under-delivered, counted in people</h3>
+  <h3><span class="code">R4</span> Valued but under-delivered, counted in people</h3>
   <div class="note">For each pillar: how many people value it (at least an equal share of their tokens), and how many of those are dissatisfied with it today. “Most valued” means it got their highest number of tokens (ties count for each pillar). “Dissatisfied, anyone” counts everyone unhappy with it, whatever their tokens: a pillar few people rank highly can still be a wide problem. Extra Effort rows are shown for context; they do not change the risk flags.</div>
   <div class="tablewrap" id="riskPillars" style="max-height:none"></div>
-  <h3><span class="code">R4</span> Flagged people</h3>
+  <h3><span class="code">R5</span> Flagged people</h3>
   <div class="note"><b>Privacy:</b> people are shown only by survey ID (P1, P2 …, the order of rows in the sheet). Position, experience and tenure together could point to one person in a small company, so wherever an ID appears on this page they are replaced by one <b>knowledge at stake</b> band. The band is an estimate: experience, time at the company and position each earn up to 40 points, 0–120 in total (the lowest experience, tenure and position options together score 0; the highest three score 120). Bands: Very high 96+, High 66–95, Medium 36–65, Low under 36. Several combinations share a band, so the band cannot be turned back into the three answers. The calculation is shown below. Use this list to plan, not to work out who answered what: if staff suspect their answers can be traced, future surveys will be less honest. Click a row to see that person’s full answers and comments.</div>
   <div class="grid2" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
    <div class="note" style="margin:0"><b>How the weighted satisfaction score is calculated.</b> For each core pillar, the tokens the person gave it (its weight) are multiplied by their satisfaction score: Very dissatisfied 1 · Somewhat dissatisfied 2 · Neither 3 · Mostly satisfied 4 · Very satisfied 5. The three results are added up.
@@ -235,7 +235,7 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   </div>
   <div class="tablewrap" id="riskTable" style="max-height:none"></div>
   </div>
-  <h3><span class="code">R5</span> Weighted satisfaction for everyone</h3>
+  <h3><span class="code">R6</span> Weighted satisfaction for everyone</h3>
   <div class="note">Each dot is one person (everyone in the current filter, flagged or not), coloured by risk flag. The dotted line at 30 is neutral: left of it, people are on balance dissatisfied with what matters to them; right of it, satisfied. The solid line is the average. People far from everyone else (outside 1.5 × the middle half’s spread, the usual box-plot rule) count as outliers: they get a black outline and are named in the summary below. Hover a dot for the person’s ID, score, knowledge band and the reason for their flag.
   <br><b>Why the colour and the position can disagree.</b> The two measures answer different questions. The <b>flag</b> is an early warning about the <i>single pillar each person values most</i>: is it unmet? The <b>score</b> is an overall average of all three pillars, weighted by tokens. High and Elevated come from the pillar people value most being unmet; <b>Watch</b> comes from the score: anyone else scoring 35 or lower (between neutral and mildly satisfied). Someone undecided (“Neither”) about their top pillar but very satisfied with the other two scores above 35 and is not on Watch. Also, the average is only a relative line (half the people are always below it); neutral (30) is the line that means “on balance dissatisfied”.</div>
   <div id="scorePlot" class="plot" style="height:320px"></div>
@@ -243,7 +243,7 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   <div class="note"><b>The bands describe the score, not behaviour.</b> They name ranges of the weighted satisfaction score so it is easier to discuss: Very satisfied 42–50, Satisfied 36–41, Passive 30–35 (the same range as the Watch flag), Dissatisfied 20–29, Very dissatisfied 10–19. They say how satisfied someone is with what matters to them, not what they will do: an unhappy person may still recommend the company to others. Treat the edges as rough: someone at 41 and someone at 42 are not really different.</div>
   <p id="scoreSummary" style="max-width:1100px"></p>
   <div data-min="advanced">
-  <h3><span class="code">R6</span> Impact versus likelihood of leaving</h3>
+  <h3><span class="code">R7</span> Impact versus likelihood of leaving</h3>
   <div class="note">Everyone in the current filter on one risk matrix. <b>Across:</b> likelihood of leaving, read from the weighted satisfaction score (further left = less satisfied = more likely to leave); the split is neutral (30). <b>Up:</b> impact if they leave, from the knowledge at stake band; the split is between Medium and High. Dots are spread vertically inside their band so they do not overlap; to protect identities the exact knowledge score is never plotted, only the band. Colours are the risk flags. This is a planning aid built on two estimates, not a prediction about any person.</div>
   <div class="grid2" style="grid-template-columns:3fr 2fr"><div id="quadRisk" class="plot" style="height:460px"></div><div id="quadCounts"></div></div>
   </div>
@@ -396,20 +396,18 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   <h2><span class="code">S</span> Current Experience (satisfaction)</h2>
   <p class="lead">Q6 (core aspects) and Q10 (rewards for extra effort) ask how people feel about their current experience. These are categorical answers. They are shown as counts in the form’s own order and are never mixed with the token values. “Not sure / Not applicable” is kept separate (pale, at the end).</p>
   <div class="legend-inline" id="satLegend"></div>
-  <h3><span class="code">S1</span> All respondents in the current filter</h3>
-  <div id="satAll" class="plot" style="height:360px"></div>
-  <h3><span class="code">S2</span> By group (current Colour &amp; group by variable)</h3>
+  <h3><span class="code">S1</span> By group (current Colour &amp; group by variable)</h3>
   <div class="grid-sm" id="satByGroup"></div>
   <h3>Do people who prioritise a pillar feel more or less satisfied with it?</h3>
   <div class="note">Horizontal position = tokens the person gave the pillar. Vertical band = their satisfaction answer for the <i>same</i> pillar. Dots are nudged slightly so people with identical answers don’t hide each other. A rising pattern would mean the people who value it most are the most satisfied. A falling pattern would point to a gap between priority and experience. Colour = current group variable.</div>
-  <h4 style="margin:10px 0 4px"><span class="code">S3</span> All pillars on one diagram (colour = pillar)</h4>
+  <h4 style="margin:10px 0 4px"><span class="code">S2</span> All pillars on one diagram (colour = pillar)</h4>
   <p class="muted" style="margin:0 0 6px">Same answers as the small charts below, overlaid. Within each satisfaction band, each pillar sits on its own thin row so the pillars don’t cover each other. Click a pillar in the legend to hide or show it. Core Aspects (out of 10 tokens) and Extra Effort (out of 12) stay on separate diagrams because they are different questions with different token budgets.</p>
   <div class="opts">
     <label><input type="checkbox" id="prioCentre" checked> centre per pillar (◆): average tokens and middle satisfaction answer, with bars spanning the middle half of people</label>
   </div>
-  <div class="note" style="margin-top:0">How to read them. <b>Centre ◆:</b> placed at the average tokens and the middle satisfaction answer (median, always a real answer option). The bars span the middle half of people on each axis, which is where most people lie. Satisfaction is only used in its order, never as a score. “Not sure / Not applicable” answers are left out of S3 and S4, because they are not a point on the satisfaction scale; the legend and titles say how many were left out.</div>
+  <div class="note" style="margin-top:0">How to read them. <b>Centre ◆:</b> placed at the average tokens and the middle satisfaction answer (median, always a real answer option). The bars span the middle half of people on each axis, which is where most people lie. Satisfaction is only used in its order, never as a score. “Not sure / Not applicable” answers are left out of S2 and S3, because they are not a point on the satisfaction scale; the legend and titles say how many were left out.</div>
   <div class="grid2" style="grid-template-columns:1fr 1fr"><div id="prioCombCore" class="plot" style="height:460px"></div><div id="prioCombExtra" class="plot" style="height:460px"></div></div>
-  <h4 style="margin:14px 0 4px"><span class="code">S4</span> One pillar per chart (colour = current group variable)</h4>
+  <h4 style="margin:14px 0 4px"><span class="code">S3</span> One pillar per chart (colour = current group variable)</h4>
   <div class="grid-sm" id="prioSat"></div>
 </section>
 

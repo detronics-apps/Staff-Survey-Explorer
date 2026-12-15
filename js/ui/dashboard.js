@@ -508,7 +508,6 @@ function renderSatisfaction(){
   $('satLegend').markup=SAT_ALL.map(s=>`<span><span class="sw" style="background:${SAT_COL[s]}"></span>${s}</span>`).join('');
   const a=activeResp();
   const pillars=[...CORE.map(p=>({p,k:'csat',lab:`Core · ${p}`})),...EXTRA.map(p=>({p,k:'esat',lab:`Extra effort reward · ${p}`}))];
-  satStack($('satAll'),pillars.map(s=>({label:`${s.lab} (n=${a.filter(r=>r[s.k][s.p]).length})`,answers:a.map(r=>({id:r.id,v:r[s.k][s.p]}))})),'',360);
   const v=state.colorVar;
   $('satByGroup').markup='';
   for(const s of pillars){const d=document.createElement('div');d.className='plot';$('satByGroup').appendChild(d);
@@ -731,7 +730,7 @@ function renderRisk(){
     add('info',`A flag is based on one survey answer at one moment. It does not mean someone is leaving, and an unflagged person may still leave for reasons the survey does not ask about. ${n<SMALL_N*2?'With this few responses, one person changes the percentages a lot.':''}`);
     $('riskFindings').markup=out.join('');
   }
-  // R2 stacked bars
+  // R3 stacked bars
   for(const [v,div] of [['know','riskKnow'],['exp','riskExp'],['ten','riskTen']]){
     const gv=v==='know'?r=>knowledge(r).band:r=>r.bg[v];
     const cats=(v==='know'?[...KNOW_BANDS].reverse().map(b=>b[1]).concat('Unknown'):catsOf(v)).filter(c=>list.some(r=>gv(r)===c));
@@ -740,7 +739,7 @@ function renderRisk(){
       {barmode:'stack',font:FONT,title:{text:v==='know'?'Risk flags by knowledge at stake (estimate)':`Risk flags by ${VARS[v].short.toLowerCase()}`,font:{size:13}},margin:{l:45,r:10,t:40,b:v==='know'?40:110},xaxis:{automargin:true},
        yaxis:{title:{text:'people'},dtick:1,gridcolor:'#eee'},legend:{orientation:'h',y:1.12,x:1,xanchor:'right'},bargap:.35},PCFG);
   }
-  // R3 pillar table
+  // R4 pillar table
   const rows=PILLARS.map(s=>{
     const V=list.filter(r=>s.q==='core'?r.coreValid:r.extraValid);
     const names=s.q==='core'?CORE:EXTRA;
@@ -751,7 +750,7 @@ function renderRisk(){
       <td class="num">${top.length}</td><td class="num">${td.length?`<b style="color:#a12a2a">${td.length}</b>`:0}</td>
       <td class="num">${anyD}</td><td class="num">${pct(n?vd.length/n:NaN)}</td>${hc?`<td class="num">${pct(vd.length/hc)}</td>`:''}</tr>`});
   $('riskPillars').markup=`<table><tr><th>Question</th><th>Pillar</th><th class="num">Value it (≥ equal share)</th><th class="num">…and dissatisfied</th><th class="num">Most valued</th><th class="num">…and dissatisfied</th><th class="num">Dissatisfied, anyone</th><th class="num">Valued &amp; dissatisfied, % of respondents (n=${n})</th>${hc?`<th class="num">% of ~${hc} staff</th>`:''}</tr>${rows.join('')}</table>`;
-  // R4 flagged people
+  // R5 flagged people
   const ks=r=>knowledge(r).score??-1;
   const sv=r=>satScore(r)?.v??99;
   const F=L.filter(x=>x.tier<3).sort((a,b)=>a.tier-b.tier||sv(a.r)-sv(b.r)||ks(b.r)-ks(a.r));
@@ -767,7 +766,7 @@ function renderRisk(){
    const f=x=>Number.isInteger(x)?x:x.toFixed(1);
    $('knowTable').markup=`<table style="margin-top:6px;font-size:12px"><tr><th>Experience (max 40)</th><th class="num">pts</th><th>Time at company (max 40)</th><th class="num">pts</th><th>Position (max 40)</th><th class="num">pts</th></tr>`+
      Array.from({length:rows},(_,i)=>'<tr>'+cols.map(c=>c[i]?`<td>${esc(c[i][0])}</td><td class="num">${f(c[i][1])}</td>`:'<td></td><td></td>').join('')+'</tr>').join('')+'</table>';}
-  // R5 score plot
+  // R6 score plot
   const SC=L.map(x=>({x,s:satScore(x.r)})).filter(o=>o.s);
   if(SC.length){
     const vals=SC.map(o=>o.s.v).sort((a,b)=>a-b),q=f=>{const i=(vals.length-1)*f,lo=Math.floor(i);return vals[lo]+(vals[Math.ceil(i)]-vals[lo])*(i-lo)};
@@ -797,7 +796,7 @@ function renderRisk(){
           (loN.length?`<br><b>No flag but below average:</b> ${loN.map(o=>`${o.x.r.id} (${Math.round(o.s.v)}): ${riskReason(o.x.r,o.x)}`).join(' ')} Below average is not the same as unhappy: ${loN.every(o=>o.s.v>=30)?'all of them are still above neutral (30)':'check anyone under 30'}.`:'')+'<br>';})()+
       (outs.length?`<b>Outliers:</b> ${outs.map(o=>`${o.x.r.id} (${Math.round(o.s.v)}, ${RISK[o.x.tier].k}, knowledge ${knowledge(o.x.r).band})`).join(', ')}: far ${outs.every(o=>o.s.v<avg)?'below':'from'} everyone else, worth a conversation first.`:'<b>No outliers:</b> nobody sits far outside the rest of the group.');
   }else{Plotly.purge($('scorePlot'));$('scoreSummary').textContent='No usable scores in the current filter.'}
-  // R7 trend
+  // R2 trend
   {
     const v=state.trendVar,gv=v==='know'?r=>knowledge(r).band:r=>r.bg[v];
     const order=v==='know'?[...KNOW_BANDS].reverse().map(b=>b[1]):VARS[v].cats;
@@ -824,7 +823,7 @@ function renderRisk(){
       `${steps}. `+(rising&&last.flag/last.n>first.flag/first.n?`<b>The share of people flagged rises at every step</b>, from ${pct(first.flag/first.n)} to ${pct(last.flag/last.n)}. `:'')+
       (Number.isFinite(t.rho)?`Satisfaction ${t.rho<0?'falls':'rises'} as ${label} goes up (ρ=${t.rho.toFixed(2)}, p=${fmtP(t.p)}) ${chanceTag(t)}`:'');
   }
-  // R6 impact vs likelihood
+  // R7 impact vs likelihood
   {
     const bandsUp=[...KNOW_BANDS].reverse().map(b=>b[1]); // Low, Medium, High, Very high
     const P=L.map(x=>({x,s:satScore(x.r),b:bandsUp.indexOf(knowledge(x.r).band)})).filter(o=>o.s&&o.b>=0);
@@ -870,7 +869,7 @@ function renderKeep(){
   const oR=negA?posA/negA:Infinity,oT=keepTier(posA,negA,allAns.length);
   $('keepTiles').markup=[
     ['Secure on core aspects',sec.length,`of ${n} (${pct(n?sec.length/n:NaN)})`,'Satisfied with the pillar they value most and not dissatisfied with any core pillar.','#008a17'],
-    ['Happy overall',happy,`of ${n} (${pct(n?happy/n:NaN)})`,'Weighted satisfaction of 36 or more: the Satisfied and Very satisfied bands in R5.','#008a17'],
+    ['Happy overall',happy,`of ${n} (${pct(n?happy/n:NaN)})`,'Weighted satisfaction of 36 or more: the Satisfied and Very satisfied bands in R6.','#008a17'],
     ['Clear strengths',str.length,`of ${st.length} · ${mix.length} mixed · ${prob.length} problem`,`At least 4 satisfied for every dissatisfied person (neutral left out): ${str.map(x=>x.p).join(', ')||'none yet'}.`,'#008a17'],
     ['Satisfied per dissatisfied',negA?oR.toFixed(1)+' : 1':'–',`${posA} vs ${negA} answers`,`Of all ${allAns.length} satisfaction answers (every person, every pillar): ${pct(allAns.length?posA/allAns.length:NaN)} satisfied, ${pct(allAns.length?negA/allAns.length:NaN)} dissatisfied, the rest neutral.`,TIERS[Math.max(oT,0)].col]
   ].map(([t,v,sub,def,c])=>`<div class="tile" style="border-left-color:${c}"><div class="muted" style="font-weight:600">${t}</div><div class="big">${v} <span style="font-size:15px;font-weight:500" class="muted">${sub}</span></div><div class="def">${def}</div></div>`).join('');
