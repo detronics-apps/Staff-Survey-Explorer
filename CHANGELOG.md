@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 - 2026-12-15
+- Fix: on a wide screen the menu bar was squeezed to 1 pixel on any page longer than the window
+  (the page is a full-height flex column). Top-level parts no longer shrink; a test pins it.
+
 ## 1.2.1 - 2026-12-15
 - Fix: 1.2.0 shipped with a broken quote in js/main.js, so the page stopped loading after the menu.
   New test: every script under js/ must parse.
