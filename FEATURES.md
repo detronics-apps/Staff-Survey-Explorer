@@ -76,6 +76,23 @@ Decided against: a score for whether an action "worked" (that is a verdict, and 
 give verdicts).
 Show it: load two sample rounds, add an action agreed after round 1, watch the table fill in.
 
+### Menu: Setup, Settings, Analyze, Results, Export
+Why: one long page made a first-time reader scroll past set-up and settings to reach the results,
+and back up again to export. The menu follows the order the work happens in, one page at a time.
+Analyze holds one big Upload button; uploading opens Results. Help sits with Setup, so it is there
+before any file is loaded.
+
+### Projects and Google Drive
+Why: the survey repeats every 3 to 4 months, and a consultant runs it for several companies. The
+company's settings and action plan must survive between surveys and stay apart per company.
+A project file holds exactly those two things, never survey answers. Save project / Open project
+work in every browser. In Chrome or Edge, Settings links the company to a file in a Google Drive for
+Desktop folder: saved automatically, read before every write, and a version changed elsewhere is
+never overwritten (the reader chooses).
+Decided against: signing in to Google from the page (it would need a server-side app registration
+and would send data through Google's API; Drive for Desktop syncs a local file instead).
+Show it: Settings → Create a project file in Drive; change the staff count; open the file in Drive.
+
 ### Sample data
 Why: a first-time visitor needs to see it work without a real file, and the tests need an export.
 28 made-up, seeded respondents in the export's exact column shape. Real data replaces it.

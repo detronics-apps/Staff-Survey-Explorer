@@ -153,6 +153,7 @@ function loadArrayBuffer(buf,name,lastModified,select=true){
     if(!r){r={autoDate:auto};state.rounds.push(r);r.date=savedDate(name)||auto||isoDay(new Date(lastModified||Date.now()))}
     Object.assign(r,{name,rows,resp:data.resp,sheet:sn,lastModified});
     if(select)selectRound(r);else renderRounds();
+    document.dispatchEvent(new Event('survey:loaded'));
     return r;
   }catch(e){showError(e)}
 }
@@ -1109,7 +1110,7 @@ function renderDQ(){
   let h=`<p>${R.length} response rows read from sheet “${esc(state.sheet)}”. ${R.filter(r=>r.coreValid).length} have a valid Core Aspects split (total ${CORE_TOTAL}); ${R.filter(r=>r.extraValid).length} have a valid Extra Effort split (total ${EXTRA_TOTAL}). The Timestamp column is only used to suggest the week the round went out (the earliest response). It is never shown per person.</p>`;
   if(missing.length)h+=`<p class="bad">Columns not found in this file: ${missing.map(m=>esc(m.label)).join(', ')}. Those parts of the dashboard will be empty.</p>`;
   h+=issues.length?`<ul>${issues.map(r=>`<li><b>${r.id}</b> (sheet row ${r.sheetRow}): ${r.issues.map(esc).join(' · ')}</li>`).join('')}</ul>`:'<p>No problems found: every background answer matches a form option, every token split adds up correctly, and every satisfaction answer is a form option.</p>';
-  h+=`<p>Order used, lowest to highest (${['pos','exp','ten'].map(v=>`${VARS[v].short.toLowerCase()} from the ${state.data.from[v]==='profile'?'company profile':'answers, put in order automatically: check it in P · Company profile'}`).join('; ')}):</p><ul>${['pos','exp','ten'].map(v=>`<li><b>${VARS[v].short}</b>: ${VARS[v].cats.map(esc).join(' → ')}</li>`).join('')}</ul>`;
+  h+=`<p>Order used, lowest to highest (${['pos','exp','ten'].map(v=>`${VARS[v].short.toLowerCase()} from the ${state.data.from[v]==='profile'?'company profile':'answers, put in order automatically: check it in Settings'}`).join('; ')}):</p><ul>${['pos','exp','ten'].map(v=>`<li><b>${VARS[v].short}</b>: ${VARS[v].cats.map(esc).join(' → ')}</li>`).join('')}</ul>`;
   if(R.length<20)h+=`<p class="warn" style="display:inline-block">Only ${R.length} responses. Treat every pattern here as a lead to discuss, not a result.</p>`;
   $('dq').markup=h;
   $('colMap').markup='<table><tr><th>Used for</th><th>Column</th><th>Heading in the file</th></tr>'+state.data.mapRows.map(m=>`<tr><td>${esc(m.label)}</td><td>${m.idx>=0?XLSX.utils.encode_col(m.idx):'<span class="bad">not found</span>'}</td><td>${esc(m.header??'')}</td></tr>`).join('')+
@@ -1119,13 +1120,13 @@ function renderDQ(){
 // ---------- Wiring ----------
 $('fileInput').onchange=e=>{const fs=[...e.target.files];if(fs.length){stopWatch();state.roundMsg='';loadFiles(fs)}e.target.value=''};
 $('roundInput').onchange=e=>{const fs=[...e.target.files];if(fs.length){state.roundMsg='';loadFiles(fs)}e.target.value=''};
-const dz=$('empty');
+const dz=$('dropzone');
 ['dragover','dragenter'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.classList.add('drag')}));
 ['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('drag')}));
 document.addEventListener('drop',e=>{const fs=[...e.dataTransfer.files];if(fs.length){stopWatch();state.roundMsg='';loadFiles(fs)}});
 function stopWatch(){clearInterval(state.timer);state.timer=null;state.handle=null}
 $('watchBtn').onclick=async()=>{
-  if(!window.showOpenFilePicker){alert('Automatic watching needs Chrome or Edge. In other browsers, load the new export with “Load export…” and the dashboard rebuilds from it.');return}
+  if(!window.showOpenFilePicker){alert('Automatic watching needs Chrome or Edge. In other browsers, load the new export with “Upload” in Analyze and the dashboard rebuilds from it.');return}
   try{
     const [h]=await window.showOpenFilePicker({types:[{description:'Survey export',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'],'text/csv':['.csv']}}]});
     stopWatch();state.handle=h;let last=null;

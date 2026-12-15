@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - 2026-12-15
+- A menu under the detail levels: Setup, Settings, Analyze (with Upload), Results and Export, one
+  page at a time. Uploading opens Results.
+- Save project / Open project (top right): one file per company with its settings and action plan.
+- Settings → Google Drive: link the company to a project file in a Drive for Desktop folder; saved
+  automatically, conflict-safe, Chrome or Edge on a computer.
+- The action plan's own .json buttons are replaced by the project file.
+
 ## 1.1.0 - 2026-12-15
 - N · Action plan: record what changes after each survey and the measure it should move; every later
   survey is compared with the baseline, with "too early to judge" until three surveys have passed.

@@ -31,6 +31,12 @@ how small the groups are; whether a pattern could be chance; change between surv
 A spreadsheet shows averages. A survey platform shows charts but keeps your data. This runs in your
 browser, keeps nothing, explains every number, and refuses to pretend a group of two is a trend.
 
+## How you move through it
+
+A menu in the order the work happens: Setup (the form), Settings (the company), Analyze (upload),
+Results, Export (the AI brief). Each company is one project file, kept in your own Google Drive
+folder if you like, so the next survey starts where the last one ended.
+
 ## What a reader takes away even if they never use it
 
 Ask people to split a fixed budget instead of rating everything 5 out of 5, and you learn what

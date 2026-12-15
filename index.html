@@ -22,15 +22,97 @@
 </head>
 <body data-level="simple">
 <div id="chrome-top"></div>
-<div class="toolbar">
-  <label class="btn btn-primary" title="Pick one or more exports. Each file is one survey round.">Load export…<input id="fileInput" type="file" accept=".xlsx,.xls,.csv" multiple hidden></label>
-  <button type="button" class="btn" id="watchBtn" data-min="advanced" title="Pick the exported file once; the page re-reads it every 5 seconds and rebuilds when it changes (Chrome / Edge).">Watch a file…</button>
-  <button type="button" class="btn" data-action="sample">Sample data</button>
-  <button type="button" class="btn" data-action="goto-report">Report for AI</button>
-  <span id="status">No file loaded.</span>
+<nav class="menubar" aria-label="Main menu">
+  <button type="button" data-page="setup">Setup</button>
+  <button type="button" data-page="settings">Settings</button>
+  <button type="button" data-page="analyze">Analyze</button>
+  <button type="button" data-page="results">Results</button>
+  <button type="button" data-page="export">Export</button>
+</nav>
+<div class="statusbar"><span id="status">No file loaded.</span></div>
+<div id="driveBanner"></div>
+<input id="projectInput" type="file" accept=".json,application/json" hidden>
+
+<div class="page" data-page="setup" hidden>
+<section id="secSetup" class="setup-box">
+  <h2>Setup: from the form to the report</h2>
+  <p class="lead">Anyone can run this survey in their own company. It takes about an hour of your time, spread over two weeks. Nothing goes through Detronics: the form and the answers live in your own Google account, and this page reads the export inside your browser.</p>
+  <ol class="steps">
+    <li><b>Fill in your company profile</b> (in <b>Settings</b>): number of staff, years in business, and your own role levels and experience and time-at-company bands, lowest first. The form is built from them, so staff see your levels.</li>
+    <li><b>Download the form</b> and create it in Google:
+      <p class="report-actions"><button type="button" class="btn btn-primary" data-action="form-script">Download Google Form script (.gs)</button>
+      <button type="button" class="btn" data-action="form-text">Download the questions (.md)</button>
+      <button type="button" class="btn" data-action="form-sheet">Download blank response sheet (.xlsx)</button></p>
+      Go to <b>script.google.com</b> → <b>New project</b>, paste the script, <b>Save</b>, then <b>Run</b> <code>createSurveyForm</code> and allow it. The <b>Execution log</b> shows three links: the form for staff, the form editor, and the Google Sheet that collects the answers. Read through the questions first; the blank sheet is for collecting answers another way (paper, another form tool) in the same columns.</li>
+    <li><b>Send the form link to all staff.</b> Tell them it is anonymous (it collects no names or e-mail addresses), give them about two weeks and send one reminder. More answers make every result more reliable: aim for at least 80% of staff.</li>
+    <li><b>Download the answers:</b> open the response sheet → <b>File → Download → Microsoft Excel (.xlsx)</b>. Keep the file private: it is staff data.</li>
+    <li><b>Upload it</b> in <b>Analyze</b> with <b>Upload</b> (or drop it on the page). Check <b>Settings</b> once more: any answer that is not one of your levels is listed there.</li>
+    <li><b>Read the results</b> in <b>Results</b>: K (what is working), R (who may be at risk, as counts) and F (key findings). Switch to Advanced or Expert for the charts and statistics.</li>
+    <li><b>Have AI write the report or make the presentation:</b> in <b>Export</b> choose <b>Written report</b> or <b>Presentation</b>, download the pack, read the written answers and remove anything that could identify someone, then paste the whole file into an AI assistant your company allows for staff data. For slides, ask it to make a PowerPoint or Google Slides file, or paste its slide outline into your presentation tool.</li>
+    <li><b>Agree the action plan:</b> in <b>Results</b> → N · Action plan, add what the company will change, the measure it should move and when it is put in place.</li>
+    <li><b>Repeat</b> every 3 to 4 months with the same form, and load all the exports together: N shows what moved after each action, and T the change over time.</li>
+  </ol>
+</section>
+
+<section id="secHelp" class="setup-box">
+  <h2>How to use</h2>
+  <p class="lead">Search in your own words, for example “who might leave”, “export”, “juniors” or “what does 30 mean”.</p>
+  <input type="search" id="helpSearch" placeholder="Search the guide" aria-label="Search the guide">
+  <div id="helpTiles" class="tiles"></div>
+  <div id="helpList"></div>
+</section>
 </div>
+
+<div class="page" data-page="settings" hidden>
+<section id="secProfile" class="setup-box">
+  <h2>Settings: your company</h2>
+  <p class="lead">Your company’s own facts, so the results are read against your company and not someone else’s. They stay on this device and are only used here and in the report for AI. The levels and bands are found in your export and put in order automatically; check the order, and fix it here if it is wrong (lowest first).</p>
+  <div class="profile-grid">
+    <label>Company name <span class="muted">(optional)</span><input type="text" id="pfName" maxlength="80" autocomplete="organization"></label>
+    <label>Kind of work <span class="muted">(for example “engineering consultancy”)</span><input type="text" id="pfKind" maxlength="80"></label>
+    <label>Number of staff <span class="muted">(everyone who was asked)</span><input type="number" id="headcount" min="1" max="100000" inputmode="numeric"></label>
+    <label>Years the company has existed<input type="number" id="pfYears" min="0" max="300" inputmode="numeric"></label>
+  </div>
+  <div id="profileLevels"></div>
+  <p id="profileMsg" class="muted"></p>
+  <details id="profileThemesBox" data-min="advanced"><summary>Comment themes (W): the words that tag a written answer</summary>
+    <p class="muted">Add your own themes and words, for example a client’s name or an internal scheme. They are kept on this device only. A word matches the start of a word: “promot” finds promote and promotion.</p>
+    <div id="profileThemes"></div>
+  </details>
+</section>
+<section id="secDrive" class="setup-box">
+  <h2>Google Drive: keep this company’s data for the next survey</h2>
+  <p class="lead">Link this company to a project file in your Google Drive, and its details and action plan are saved there automatically. Next time, open the file and everything is back, on any computer. One file per company: running the survey for several companies, keep one file each and switch with <b>Open project</b> (top right).</p>
+  <div id="driveBox"></div>
+  <details><summary>How to set up Google Drive once</summary>
+    <ol class="steps">
+      <li>Install <b>Google Drive for Desktop</b>. A Google Drive folder appears on your computer.</li>
+      <li>Make a folder for the survey projects in it, right-click it → <b>Offline access → Available offline</b>, so the files are really on this computer.</li>
+      <li>Here, press <b>Create a project file in Drive</b>, save it in that folder and allow the browser to edit it. Drive for Desktop copies it to your Google Drive.</li>
+      <li>On another computer, or for a colleague: share the folder in Google Drive, make it available offline there, open this page and press <b>Open a project file from Drive</b>.</li>
+    </ol>
+    <p class="muted">The page never connects to Google: it writes one file in a folder you choose, and Drive for Desktop does the syncing. It only gets access to the file you pick. To take that access away: the icon left of the address → Site settings → File editing → Reset. The survey answers themselves are never saved in the project.</p>
+  </details>
+</section>
+</div>
+
+<div class="page" data-page="analyze" hidden>
+<section id="secAnalyze" class="setup-box">
+  <h2>Analyze: upload the survey answers</h2>
+  <div id="dropzone">
+    <p><label class="btn btn-primary btn-big">Upload<input id="fileInput" type="file" accept=".xlsx,.xls,.csv" multiple hidden></label></p>
+    <p>Upload the <b>.xlsx</b> (or .csv) export from the response sheet, or drop it on the page. The results open in <b>Results</b>.<br>
+    Have more than one survey round (for example every 3 to 4 months)? Upload all the exports at once to see the change over time.</p>
+    <p class="report-actions"><button type="button" class="btn" data-action="sample">Try it with made-up sample data</button>
+  <button type="button" class="btn" id="watchBtn" data-min="advanced" title="Pick the exported file once; the page re-reads it every 5 seconds and rebuilds when it changes (Chrome / Edge).">Watch a file…</button>
+    </p>
+    <p class="muted">The file is read inside this browser only. Nothing is uploaded to any server, and the page makes no network requests. Check <b>Settings</b> first: the staff count and your levels are used to read the answers.</p>
+  </div>
+</section>
+</div>
+
+<div class="page" data-page="results" hidden>
 <nav id="nav" class="hidden">
-  <a href="#secProfile"><b>P · Company profile</b></a>
   <a href="#secRounds" data-min="advanced"><b>T · Over time</b></a>
   <a href="#secKeep"><b>K · Strengths to keep</b></a>
   <a href="#secRisk"><b>R · Retention risk</b></a>
@@ -47,9 +129,6 @@
   <a href="#secExperience" data-min="advanced">S · Current Experience</a>
   <a href="#secComments" data-min="advanced">W · Written explanations</a>
   <a href="#secData" data-min="expert">D · Data &amp; method</a>
-  <a href="#secReport"><b>X · Report for AI</b></a>
-  <a href="#secSetup">0 · Set up</a>
-  <a href="#secHelp">H · How to use</a>
   <div id="controls" data-min="advanced">
     <label>Colour &amp; group by
       <select id="colorVar" autocomplete="off">
@@ -68,52 +147,11 @@
   <span id="simpleFilterNote" class="warn hidden" data-only="simple">Some groups are switched off at Advanced, so these results cover only part of the people. Switch to Advanced to see or clear the filter.</span>
 </nav>
 
-
-
-<details id="secSetup" class="setup-box" open>
-  <summary><h2><span class="code">0</span> Set up: from the form to the report</h2></summary>
-  <p class="lead">Anyone can run this survey in their own company. It takes about an hour of your time, spread over two weeks. Nothing goes through Detronics: the form and the answers live in your own Google account, and this page reads the export inside your browser.</p>
-  <ol class="steps">
-    <li><b>Fill in your company profile</b> (P, just below): number of staff, years in business, and your own role levels and experience and time-at-company bands, lowest first. The form is built from them, so staff see your levels.</li>
-    <li><b>Download the form</b> and create it in Google:
-      <p class="report-actions"><button type="button" class="btn btn-primary" data-action="form-script">Download Google Form script (.gs)</button>
-      <button type="button" class="btn" data-action="form-text">Download the questions (.md)</button>
-      <button type="button" class="btn" data-action="form-sheet">Download blank response sheet (.xlsx)</button></p>
-      Go to <b>script.google.com</b> → <b>New project</b>, paste the script, <b>Save</b>, then <b>Run</b> <code>createSurveyForm</code> and allow it. The <b>Execution log</b> shows three links: the form for staff, the form editor, and the Google Sheet that collects the answers. Read through the questions first; the blank sheet is for collecting answers another way (paper, another form tool) in the same columns.</li>
-    <li><b>Send the form link to all staff.</b> Tell them it is anonymous (it collects no names or e-mail addresses), give them about two weeks and send one reminder. More answers make every result more reliable: aim for at least 80% of staff.</li>
-    <li><b>Download the answers:</b> open the response sheet → <b>File → Download → Microsoft Excel (.xlsx)</b>. Keep the file private: it is staff data.</li>
-    <li><b>Load it here</b> with <b>Load export…</b> (or drop it on the page). Check P · Company profile once more: any answer that is not one of your levels is listed there.</li>
-    <li><b>Read the results:</b> K (what is working), R (who may be at risk, as counts) and F (key findings). Switch to Advanced or Expert for the charts and statistics.</li>
-    <li><b>Have AI write the report or make the presentation:</b> in X · Report for AI choose <b>Written report</b> or <b>Presentation</b>, download the pack, read the written answers and remove anything that could identify someone, then paste the whole file into an AI assistant your company allows for staff data. For slides, ask it to make a PowerPoint or Google Slides file, or paste its slide outline into your presentation tool.</li>
-    <li><b>Agree the action plan:</b> in N · Action plan, add what the company will change, the measure it should move and when it is put in place.</li>
-    <li><b>Repeat</b> every 3 to 4 months with the same form, and load all the exports together: N shows what moved after each action, and T the change over time.</li>
-  </ol>
-</details>
-
-<details id="secProfile" class="setup-box" open>
-  <summary><h2><span class="code">P</span> Company profile</h2></summary>
-  <p class="lead">Your company’s own facts, so the results are read against your company and not someone else’s. They stay on this device and are only used here and in the report for AI. The levels and bands are found in your export and put in order automatically; check the order, and fix it here if it is wrong (lowest first).</p>
-  <div class="profile-grid">
-    <label>Company name <span class="muted">(optional)</span><input type="text" id="pfName" maxlength="80" autocomplete="organization"></label>
-    <label>Kind of work <span class="muted">(for example “engineering consultancy”)</span><input type="text" id="pfKind" maxlength="80"></label>
-    <label>Number of staff <span class="muted">(everyone who was asked)</span><input type="number" id="headcount" min="1" max="100000" inputmode="numeric"></label>
-    <label>Years the company has existed<input type="number" id="pfYears" min="0" max="300" inputmode="numeric"></label>
-  </div>
-  <div id="profileLevels"></div>
-  <p id="profileMsg" class="muted"></p>
-  <details id="profileThemesBox" data-min="advanced"><summary>Comment themes (W): the words that tag a written answer</summary>
-    <p class="muted">Add your own themes and words, for example a client’s name or an internal scheme. They are kept on this device only. A word matches the start of a word: “promot” finds promote and promotion.</p>
-    <div id="profileThemes"></div>
-  </details>
-</details>
-
 <div id="empty">
-  <h2>Load the answers</h2>
-  <p>Drop the <b>.xlsx</b> (or .csv) file here, or use <b>Load export…</b> above.<br>
-  Have more than one survey round (for example every 3 to 4 months)? Drop all the exports at once to see the change over time.<br>
-  To refresh automatically when you download a newer export, use <b>Watch a file…</b> and save new exports over the same file.</p>
-  <p><button type="button" class="btn btn-primary" data-action="sample">Try it with made-up sample data</button></p>
-  <p class="muted">The file is read inside this browser only. Nothing is uploaded, and the page makes no network requests.</p>
+  <h2>No survey loaded yet</h2>
+  <p>Upload the answers in <b>Analyze</b> and the results appear here.</p>
+  <p class="report-actions"><button type="button" class="btn btn-primary" data-page-go="analyze">Go to Analyze</button>
+    <button type="button" class="btn" data-action="sample">Try the sample data</button></p>
 </div>
 
 <main id="main" class="hidden">
@@ -124,8 +162,6 @@ At Advanced, use <b>Colour &amp; group by</b> to switch between position, experi
 Ask whether points of one colour sit together, or whether every colour is spread across the space. Click any point or table row to see that person's full answers and written comments. Every chart and table has a <span class="code">code</span> (for example C2 or G1) so you can refer to it.
 Groups with fewer than 3 people are marked <span class="bad">too few</span> and groups of 3–4 <span class="warn">very small</span>. Do not draw conclusions from them.
 </div>
-
-
 
 <section id="secRounds" data-min="advanced">
   <h2><span class="code">T</span> Survey rounds and change over time</h2>
@@ -200,7 +236,7 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
    <br>Colours: <span class="sat" style="background:#fde8e8;color:#a12a2a">under 30</span> below neutral · <span class="sat" style="background:#fff4dc;color:#7a5200">30–39</span> · <span class="sat" style="background:#e3f4e6;color:#0b5d1e">40+</span>. The flag (High / Elevated / Watch) and this score measure different things: the flag looks at whether the most valued pillar is unmet, the score at overall satisfaction weighted by what matters.</div>
    <div class="note" style="margin:0"><b>How the knowledge at stake score is calculated.</b> Each answer earns points; each category is worth up to 40 points, the points are added up (0–120) and only the band is shown.
    <div id="knowTable"></div>
-   Bands: <b>Very high</b> 96–120 · <b>High</b> 66–95 · <b>Medium</b> 36–65 · <b>Low</b> 0–35. In each category the lowest option scores 0, the highest 40 and the rest are spaced equally between them, in the order set in P · Company profile; the table above shows the points for your levels and bands. The three categories weigh the same, so reaching the top of any one of them is worth as much as the top of another. The points are a judgement call, not a measured fact.</div>
+   Bands: <b>Very high</b> 96–120 · <b>High</b> 66–95 · <b>Medium</b> 36–65 · <b>Low</b> 0–35. In each category the lowest option scores 0, the highest 40 and the rest are spaced equally between them, in the order set in Settings; the table above shows the points for your levels and bands. The three categories weigh the same, so reaching the top of any one of them is worth as much as the top of another. The points are a judgement call, not a measured fact.</div>
   </div>
   <div class="tablewrap" id="riskTable" style="max-height:none"></div>
   </div>
@@ -255,10 +291,7 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   <p class="lead">After each survey, write down what the company will change and which measure it should move. Each action is followed from the survey it was agreed after (the <b>baseline</b>) through every later survey, so you can see the change one, two and three surveys on. A change often takes <b>2 to 3 surveys</b> to show, so a flat first result is not a failure. Other things change between surveys too (people join and leave, the market moves), so this shows what moved <b>after</b> an action, not what it caused.</p>
   <div id="actionsList"></div>
   <div id="actionForm"></div>
-  <p class="report-actions"><button type="button" class="btn" data-action="actions-download">Download action plan (.json)</button>
-    <label class="btn">Load action plan…<input id="actionsInput" type="file" accept=".json,application/json" hidden></label>
-    <span id="actionsMsg" class="muted"></span></p>
-  <div class="note">The action plan is kept on this device. Download it to keep a copy, to move it to another computer, or to share it with whoever runs the next survey; loading a plan adds its actions to the ones here. It goes into the report for AI, so the AI can describe what was done and what moved since.</div>
+  <div class="note">The action plan is saved with the company: on this device, in the project file (<b>Save project</b>, top right) and in Google Drive if this company is linked in Settings. It goes into the report for AI, so the AI can describe what was done and what moved since.</div>
 </section>
 
 <section id="secBackground" data-min="advanced">
@@ -421,27 +454,23 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   </ul>
 </section>
 
-<section id="secReport">
-  <h2><span class="code">X</span> Report for AI: export the results with a ready-made prompt</h2>
-  <p class="lead">One text file you can paste into an AI assistant (Claude, ChatGPT, Copilot…) to have it write the report. It holds the <b>prompt</b> (how to write the report and the anonymity rules), the <b>results as group totals</b>, and the <b>written answers</b> with no IDs and no background, shuffled per question so answers cannot be joined up into one person. Nothing is sent anywhere by this page: you choose where the file goes. It covers everyone in the round shown, whatever groups are switched off above.</p>
+</main>
+</div>
+
+<div class="page" data-page="export" hidden>
+<section id="secReport" class="setup-box">
+  <h2>Export: the prompt and the data for AI</h2>
+  <p class="lead">One text file you can paste into an AI assistant (Claude, ChatGPT, Copilot…) to have it write the report. It holds the <b>prompt</b> (how to write the report and the anonymity rules), the <b>results as group totals</b>, and the <b>written answers</b> with no IDs and no background, shuffled per question so answers cannot be joined up into one person. Nothing is sent anywhere by this page: you choose where the file goes. It covers everyone in the round shown, whatever groups are switched off in Results.</p>
   <div class="note"><b>Before you paste it:</b> the written answers are the respondents’ own words. The prompt tells the AI to remove names and identifying details and never to quote anyone identifiably, but an AI can miss things. Read the written answers section first and delete anything that could point to a person. Use an AI service your company allows for HR data.</div>
   <fieldset class="report-format"><legend>What should the AI make?</legend>
     <label><input type="radio" name="reportFormat" value="report" checked> Written report</label>
     <label><input type="radio" name="reportFormat" value="slides"> Presentation (slide outline)</label></fieldset>
-  <p class="muted">Staff count used: <span id="reportHc">–</span> (set in P · Company profile).</p>
+  <p class="muted">Staff count used: <span id="reportHc">–</span> (set in Settings).</p>
   <p class="report-actions"><button type="button" class="btn btn-primary" data-action="report-download">Download report pack (.md)</button>
     <button type="button" class="btn" data-action="report-copy">Copy to clipboard</button> <span id="reportMsg" class="muted"></span></p>
   <details><summary>Preview exactly what is in the file</summary><textarea id="reportPreview" readonly rows="18" aria-label="Report pack preview"></textarea></details>
 </section>
-
-<section id="secHelp">
-  <h2><span class="code">H</span> How to use</h2>
-  <p class="lead">Search in your own words, for example “who might leave”, “export”, “juniors” or “what does 30 mean”.</p>
-  <input type="search" id="helpSearch" placeholder="Search the guide" aria-label="Search the guide">
-  <div id="helpTiles" class="tiles"></div>
-  <div id="helpList"></div>
-</section>
-</main>
+</div>
 
 <aside id="drawer"></aside>
 <div id="chrome-bottom"></div>

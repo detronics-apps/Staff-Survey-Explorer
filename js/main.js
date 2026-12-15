@@ -1,6 +1,8 @@
 // App shell: Detronics chrome, detail levels, welcome, guide, footer modals and the report export.
 // The dashboard itself lives in ui/dashboard.js.
-import { load, save, state, LEVELS } from './state.js';
+import { load, save, state, LEVELS, onSaved } from './state.js';
+import { projectText, projectFileName, readProject } from './project.js';
+import * as drive from './ui/drive.js';
 import { el, icon, clear, download, toast } from './ui/dom.js';
 import { loadArrayBuffer, reportInput, resizePlots, setProfile, currentCategories, roundSeries, isCensus } from './ui/dashboard.js';
 import { MEASURES, STATUSES, SETTLE, measureOf, impact, overlaps, migrateActions, valueText, deltaText } from './actions.js';
@@ -12,11 +14,11 @@ import { HOWTOS, FAQS, TILES, searchHelp } from './help.js';
 import { LICENCE, YEAR, TERMS, PRIVACY, IMPRINT, QUICK_START } from './legal.js';
 
 /* global XLSX */
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 
 const COFFEE = 'https://buymeacoffee.com/detronics';
 const LEVEL_TEXT = {
-  simple: 'Simple: the answer path. What is working (K), who may be at risk (R), the key findings (F), the action plan (N) and the report for AI.',
+  simple: 'Simple: the answer path. What is working (K), who may be at risk (R), the key findings (F) and the action plan (N), all in Results.
   advanced: 'Advanced: adds every chart, the group filters, survey rounds and the written explanations.',
   expert: 'Expert: adds the statistical tables, the supporting analysis and the data checks. No number changes between levels.',
 };
@@ -27,6 +29,25 @@ function applyTheme() {
   else document.documentElement.setAttribute('data-theme', state.theme);
   const b = document.getElementById('theme-toggle');
   if (b) { b.textContent = THEME_GLYPH[state.theme]; b.title = b.ariaLabel = `Theme: ${state.theme} - click to change`; }
+}
+
+// ---- Main menu: one page at a time -------------------------------------------------------------
+const PAGES = ['setup', 'settings', 'analyze', 'results', 'export'];
+function showPage(name, scroll = true) {
+  if (!PAGES.includes(name)) return;
+  document.querySelectorAll('.page').forEach((p) => { p.hidden = p.dataset.page !== name; });
+  document.querySelectorAll('.menubar [data-page]').forEach((b) => (b.dataset.page === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  if (scroll) window.scrollTo(0, 0);
+  requestAnimationFrame(resizePlots); // charts drawn while their page was hidden come out the wrong size
+}
+/** Go to an element wherever it is: open its page first. */
+function goTo(id) {
+  const t = document.getElementById(id);
+  if (!t) return;
+  const page = t.closest('.page');
+  if (page && page.hidden) showPage(page.dataset.page, false);
+  if (t.tagName === 'DETAILS') t.open = true;
+  requestAnimationFrame(() => t.scrollIntoView({ behavior: 'smooth' }));
 }
 
 function applyLevel() {
@@ -52,7 +73,12 @@ function header() {
         el('span', { class: 'brand__sep', 'aria-hidden': 'true' }),
         el('span', { class: 'brand__tool', text: 'Survey Explorer' }),
       ]),
-      el('div', { class: 'header-actions' }, [coffee, theme]),
+      el('div', { class: 'header-actions' }, [
+        el('button', { class: 'btn btn-project', type: 'button', dataset: { action: 'project-save' }, title: 'Save this company’s details and action plan as a project file', 'aria-label': 'Save project' },
+          [icon(['M5 4h11l3 3v13H5z', 'M8 4v5h7V4', 'M8 20v-6h8v6']), el('span', { class: 'btn-label', text: 'Save project' })]),
+        el('button', { class: 'btn btn-project', type: 'button', dataset: { action: 'project-open' }, title: 'Open another company’s project file', 'aria-label': 'Open project' },
+          [icon(['M3 7h6l2 2h10v10H3z', 'M3 7V5h6l2 2']), el('span', { class: 'btn-label', text: 'Open project' })]),
+        coffee, theme]),
     ]),
     el('div', { class: 'modebar' }, [
       el('div', { class: 'levels chipset', role: 'group', 'aria-label': 'Detail level' }, LEVELS.map((lv) => el('button', {
@@ -80,9 +106,9 @@ function welcome() {
     el('p', { text: 'A staff survey any company can run: what people value at work and how extra effort should be rewarded. It gives you the form, reads the answers, and shows what is working, who may be at risk and what people value, then hands an AI a ready-made, anonymised brief for the report or presentation. Everything runs in this browser; nothing is uploaded.' }),
     el('ol', { class: 'steps' }, QUICK_START.map((s) => el('li', {}, [el('b', { text: s.t }), ' ', s.d]))),
     el('p', {}, [
-      el('button', { class: 'btn btn-primary', type: 'button', text: 'Set up my company', on: { click: () => { dlg.close(); const d = document.getElementById('secSetup'); d.open = true; d.scrollIntoView({ behavior: 'smooth' }); } } }), ' ',
+      el('button', { class: 'btn btn-primary', type: 'button', text: 'Set up my company', on: { click: () => { dlg.close(); showPage('settings'); } } }), ' ',
       el('button', { class: 'btn', type: 'button', text: 'Try the sample data', on: { click: () => { dlg.close(); loadSample(); } } }), ' ',
-      el('button', { class: 'btn', type: 'button', text: 'Load my export', on: { click: () => { dlg.close(); document.getElementById('fileInput').click(); } } }),
+      el('button', { class: 'btn', type: 'button', text: 'Upload my export', on: { click: () => { dlg.close(); showPage('analyze'); } } }),
     ]),
   ]);
   if (!state.welcomed) { state.welcomed = new Date().toISOString(); save(); }
@@ -275,18 +301,64 @@ function renderActions() {
   document.getElementById('actionForm').replaceChildren(actionForm(rounds));
 }
 
-async function loadActions(file) {
-  const msg = document.getElementById('actionsMsg');
+// ---- Projects and Google Drive --------------------------------------------------------------------
+const currentProject = () => projectText(state, APP_VERSION);
+const hasWork = () => !!(state.company.name || state.company.headcount || state.actions.length || state.company.levels.pos.length);
+
+/** Replace the company and action plan with a loaded project. False if the reader said no. */
+function applyProject(p) {
+  if (hasWork() && p.company.name !== state.company.name
+    && !confirm(`Replace ${state.company.name || 'the current company'} with ${p.company.name || 'the company in this file'}? Save the current one first (Save project) if you still need it.`)) return false;
+  drive.quietly(() => { state.company = p.company; state.actions = p.actions; save(); });
+  editing = null;
+  setProfile(state.company); renderProfile(); renderActions(); refreshReport();
+  return true;
+}
+
+async function saveProject() {
+  const d = drive.driveState();
+  if (d.status === 'linked') { await drive.keepMine(currentProject()); toast(`Saved to ${d.name} in your Drive folder.`); return; }
+  download(new Blob([currentProject()], { type: 'application/json' }), projectFileName(state.company));
+  toast('Saved. Keep the file somewhere safe (for example a Google Drive folder) and open it next time with Open project.');
+}
+
+/** The linked file was read again after a restart: same as here, take it quietly; different, ask. */
+function adoptDrive(text) {
+  if (text == null) return;
   try {
-    if (file.size > 1e6) throw new Error('too large');
-    const data = JSON.parse(await file.text());
-    const incoming = migrateActions(Array.isArray(data) ? data : data?.actions);
-    const ids = new Set(state.actions.map((a) => a.id));
-    const added = incoming.filter((a) => !ids.has(a.id));
-    state.actions = [...state.actions, ...added];
-    commitActions();
-    msg.textContent = `Loaded ${added.length} action${added.length === 1 ? '' : 's'}${incoming.length > added.length ? ` (${incoming.length - added.length} already here)` : ''}.`;
-  } catch { msg.textContent = 'That file is not an action plan from this app.'; }
+    const p = readProject(text);
+    if (JSON.stringify(p) === JSON.stringify({ company: state.company, actions: state.actions })) return;
+    if (!hasWork()) { drive.quietly(() => { state.company = p.company; state.actions = p.actions; save(); }); setProfile(state.company); renderProfile(); renderActions(); refreshReport(); }
+    else drive.markConflict();
+  } catch (e) { toast(e.message); }
+}
+
+function renderDrive() {
+  const d = drive.driveState(), box = document.getElementById('driveBox'), banner = document.getElementById('driveBanner');
+  const btn = (text, fn, primary) => el('button', { type: 'button', class: `btn${primary ? ' btn-primary' : ''}`, text, on: { click: fn } });
+  const take = async (text) => { if (text == null) return; try { const p = readProject(text); drive.quietly(() => { state.company = p.company; state.actions = p.actions; save(); }); setProfile(state.company); renderProfile(); renderActions(); refreshReport(); } catch (e) { toast(e.message); } };
+  const reconnect = async () => adoptDrive(await drive.reconnect());
+  const theirs = async () => take(await drive.loadTheirs());
+  const mine = () => drive.keepMine(currentProject());
+  const openFile = async () => {
+    const got = await drive.open();
+    if (!got) return;
+    try { const p = readProject(got.text); if (applyProject(p)) { await got.link(); toast(`Opened and linked ${drive.driveState().name}.`); } } catch (e) { toast(e.message); }
+  };
+  const create = async () => { if (await drive.create(projectFileName(state.company), currentProject())) toast('Linked. Changes are now saved to that file automatically.'); };
+  const time = d.lastSaved ? `, last at ${d.lastSaved.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}` : '';
+  let body;
+  if (!drive.supported) body = [el('p', { class: 'note', text: 'Linking a file needs Chrome or Edge on a computer. In this browser use Save project and Open project (top right), and keep the files in your Google Drive folder.' })];
+  else if (d.status === 'off') body = [el('p', { class: 'muted', text: 'Not linked: this company is saved on this device only.' }), el('p', { class: 'report-actions' }, [btn('Create a project file in Drive', create, true), btn('Open a project file from Drive', openFile)])];
+  else if (d.status === 'linked') body = [el('p', {}, [el('span', { class: 'tag clear', text: 'Linked' }), ` ${d.name}: saved automatically${time}.`]), el('p', { class: 'report-actions' }, [btn('Save now', mine), btn('Open another company’s file', openFile), btn('Unlink', () => drive.disconnect())])];
+  else if (d.status === 'needs-permission') body = [el('p', { text: `Linked to ${d.name}, but the browser needs your permission again after a restart.` }), el('p', { class: 'report-actions' }, [btn('Reconnect', reconnect, true), btn('Unlink', () => drive.disconnect())])];
+  else if (d.status === 'conflict') body = [el('p', { class: 'warn', text: `${d.name} was changed somewhere else (another computer or a colleague). Nothing was overwritten.` }), el('p', { class: 'report-actions' }, [btn('Load the Drive version', theirs, true), btn('Keep this device’s version', mine)])];
+  else body = [el('p', { class: 'warn', text: d.message }), el('p', { class: 'report-actions' }, [btn('Try again', reconnect), btn('Unlink', () => drive.disconnect())])];
+  box.replaceChildren(...body);
+  // The two states that need an answer from wherever the reader is.
+  banner.replaceChildren(...(d.status === 'needs-permission' || d.status === 'conflict' ? [el('div', { class: 'drive-banner' }, [
+    el('span', { text: d.status === 'conflict' ? `The Google Drive file ${d.name} was changed elsewhere.` : `Reconnect the Google Drive file ${d.name} to keep saving this company there.` }),
+    ...(d.status === 'conflict' ? [btn('Load the Drive version', theirs, true), btn('Keep mine', mine)] : [btn('Reconnect', reconnect, true)])])] : []));
 }
 
 function formDownload(kind) {
@@ -311,12 +383,17 @@ function refreshReport() {
 
 function wire() {
   document.addEventListener('click', async (e) => {
+    const menu = e.target.closest('.menubar [data-page], [data-page-go]');
+    if (menu) { showPage(menu.dataset.page || menu.dataset.pageGo); return; }
+    const link = e.target.closest('a[href^="#"]');
+    if (link && link.getAttribute('href').length > 1) { e.preventDefault(); goTo(link.getAttribute('href').slice(1)); return; }
     const a = e.target.closest('[data-action]')?.dataset.action;
     if (!a) return;
     if (a === 'sample') loadSample();
     if (a.startsWith('form-')) formDownload(a);
-    if (a === 'actions-download') { download(new Blob([JSON.stringify({ app: 'Survey Explorer action plan', version: APP_VERSION, actions: state.actions }, null, 2)], { type: 'application/json' }), `Survey action plan ${new Date().toISOString().slice(0, 10)}.json`); document.getElementById('actionsMsg').textContent = 'Downloaded.'; }
-    if (a === 'goto-report') document.getElementById('secReport').scrollIntoView({ behavior: 'smooth' });
+    if (a === 'project-save') saveProject();
+    if (a === 'project-open') document.getElementById('projectInput').click();
+    if (a === 'goto-report') showPage('export');
     if (a === 'report-download' || a === 'report-copy') {
       const text = currentReport();
       const msg = document.getElementById('reportMsg');
@@ -326,14 +403,25 @@ function wire() {
       toast(msg.textContent);
     }
   });
-  let folded = false;
+  document.addEventListener('survey:loaded', () => showPage('results'));
   document.addEventListener('survey:render', () => {
     refreshReport();
-    if (!folded && reportInput()) { folded = true; document.getElementById('secSetup').open = false; document.getElementById('secProfile').open = false; }
     if (!document.getElementById('secProfile').contains(document.activeElement)) renderProfile();
   });
   document.addEventListener('survey:rounds', () => { if (!document.getElementById('secActions').contains(document.activeElement)) renderActions(); });
-  document.getElementById('actionsInput').addEventListener('change', (e) => { if (e.target.files[0]) loadActions(e.target.files[0]); e.target.value = ''; });
+  document.getElementById('projectInput').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const p = readProject(f.size > 2e6 ? '' : await f.text());
+      if (!applyProject(p)) return;
+      if (drive.driveState().status !== 'off') { await drive.disconnect(); toast(`Opened ${p.company.name || 'the project'}. The Google Drive link was for the previous company, so it was removed: link this one in Settings.`); }
+      else toast(`Opened ${p.company.name || 'the project'}.`);
+    } catch (err) { toast(err.message); }
+  });
+  onSaved(() => drive.scheduleWrite(currentProject));
+  drive.subscribe(renderDrive);
+  window.addEventListener('focus', () => drive.check());
   document.querySelectorAll('input[name="reportFormat"]').forEach((r) => r.addEventListener('change', refreshReport));
   wireProfile();
   document.getElementById('helpSearch').addEventListener('input', renderHelp);
@@ -345,6 +433,7 @@ function init() {
   document.getElementById('chrome-bottom').replaceWith(footer());
   document.getElementById('helpTiles').append(...TILES.map((t) => el('div', { class: 'tile' }, [el('b', { text: t.t }), el('div', { class: 'def', text: t.d })])));
   applyTheme();
+  showPage(state.company.name || state.company.headcount ? 'analyze' : 'setup', false);
   applyLevel();
   renderHelp();
   setProfile(state.company);
@@ -352,6 +441,8 @@ function init() {
   renderActions();
   refreshReport();
   wire();
+  renderDrive();
+  drive.restore().then(adoptDrive);
   if (!state.welcomed) welcome();
 }
 

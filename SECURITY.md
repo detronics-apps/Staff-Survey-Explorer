@@ -36,7 +36,11 @@ the diff has been read. GitHub Pages republishes `main` in about a minute.
 - **Shared origin is acceptable here.** The app stores no personal data: the survey is held in
   memory only. localStorage keeps the level, theme, a welcome timestamp, round dates and the company
   profile (company name, staff count, levels, comment-theme words) and the action plan, all read back through `migrate()`.
-  A loaded action plan file goes through `migrateActions()`: known fields, length caps, real dates, known measures.
+  A project file (Open project, or the linked Drive file) goes through `readProject()` → `migrate()`:
+  it must carry the project marker, and only known fields with length caps, real dates and known
+  measures survive. The linked file's handle is kept in IndexedDB on this origin; it gives access to
+  that one file only, and Unlink deletes it. Writes read the file first and never overwrite a
+  version changed elsewhere (conflict: the reader chooses).
 - **The downloadable Apps Script** is built from the profile with every value `JSON.stringify`-ed, and
   a test parses it with hostile labels.
 - **Plotly's strict build** is used because the standard build needs `unsafe-eval`.

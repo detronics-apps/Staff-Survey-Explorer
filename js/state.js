@@ -48,6 +48,11 @@ export function load() {
   return state;
 }
 
+const savedHooks = [];
+/** Run after every save: the linked Drive file listens here. */
+export function onSaved(fn) { savedHooks.push(fn); }
+
 export function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  for (const fn of savedHooks) { try { fn(); } catch {} }
 }
