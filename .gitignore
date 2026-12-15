@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+# Survey exports are staff data: never commit them, not even for a test.
+*.xlsx
+*.xls
+*.csv
+*.md.bak
+Survey report pack*.md

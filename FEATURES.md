@@ -1,0 +1,71 @@
+# Detronics Survey Explorer: features
+
+## Intent
+
+Any company can run a short staff survey on what keeps people (pay, type of work,
+culture) and how extra effort should be rewarded. The answers only help if they turn into
+decisions without anyone being exposed. This app reads the raw export in the browser, shows what is
+working before what is not, flags who may be on the path to leaving without ever revealing who
+answered what, and hands the write-up to an AI with the anonymity rules attached.
+
+## Core philosophy
+
+- **Strengths first.** K comes before R: what to protect before what to fix.
+- **Never expose a person.** IDs never sit next to position, experience and tenure together;
+  dots carry no labels; the report pack has no IDs and shuffles each question's answers.
+- **Honest about small numbers.** Every group shows n; groups under 3 are "too few"; chance is
+  tested and named.
+- **Helps decide, never decides.** Flags are signals, the bands describe scores not behaviour,
+  and the AI prompt asks for options and questions, not verdicts.
+
+## Features
+
+### Dashboard (ported 1:1 from the single-file dashboard)
+Why: the analysis was already agreed with the owner; the app had to keep every number. Decision:
+the renderers were moved unchanged and their output routed through a markup whitelist (see
+SECURITY.md) instead of being rewritten, so the port could be checked block by block against the
+original. Verified: the same export gives identical text in all 24 dynamic blocks.
+Show it: load the sample data, switch to Expert, scroll through T to D.
+
+### Three detail levels
+Why: managers need the answer, analysts need the statistics. Simple shows K, R (tiles, findings,
+score plot), F1 and the report; Advanced adds every chart, filters, rounds and comments; Expert
+adds the statistical tables, supporting analysis and data checks. A level only hides.
+Show it: the Simple · Advanced · Expert bar under the header.
+
+### Report for AI
+Why: the owner wanted the report written by AI without handing it identifiable data. One
+Markdown file: the prompt (anonymity, numbers-only, no causes, small-group and decide-don't-dictate
+rules, and the report's sections), the results as totals, and the written answers with no IDs,
+no background, shuffled per question. A preview shows exactly what is in it.
+Decided against: per-person rows (re-identifiable), sending to an AI from the page (it would
+leave the browser).
+Show it: X · Report for AI → Preview → Download.
+
+### Any company, its own levels
+Why: the first version was built around one company, and its role levels, bands and a client's name
+were written into the code. Now nothing about a company is in the code. The company profile holds
+its staff count, years, role levels and bands (lowest first) and its own comment themes, on its
+device only. Levels missing from the profile are put in order from the answers (numbers in time
+bands, seniority words in role names) and shown for checking. Knowledge at stake spreads its points
+over however many levels the company has.
+Show it: P · Company profile → move a level → the knowledge table in R changes.
+
+### The form, the sheet and the set-up guide
+Why: a company should be able to go from nothing to a report without help. 0 · Set up walks through
+it and downloads a Google Apps Script that creates the form (with the company's levels) and its
+response sheet in the company's own Google account, so nothing passes through Detronics. Also the
+questions as text and a blank response sheet. The export's headers come from the same definition the
+reader uses, pinned by a test.
+Decided against: hosting one shared form (answers would pass through someone else's account).
+
+### Report or presentation
+The same rules in the prompt; the output is either a written report or a slide-by-slide outline.
+
+### Sample data
+Why: a first-time visitor needs to see it work without a real file, and the tests need an export.
+28 made-up, seeded respondents in the export's exact column shape. Real data replaces it.
+
+### Self-teaching shell
+Welcome with four starting steps (once, then from "I am new here"), a How-to section with search
+that understands "who might leave" or "chatgpt", FAQs, and feature tiles.
