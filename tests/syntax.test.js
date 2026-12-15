@@ -19,4 +19,5 @@ test('nothing at the top of the page can be squeezed flat (body is a full-height
   const { readFileSync } = await import('node:fs');
   const css = readFileSync('css/app.css', 'utf8');
   assert.match(css, /body\s*>\s*\*\s*\{\s*flex-shrink:\s*0;?\s*\}/, 'without it the menu bar shrinks to 1px on a long page');
+  assert.match(css, /\.page\s*\{\s*flex:\s*1 0 auto;?\s*\}/, 'without it the footer floats mid-window on a short page');
 });

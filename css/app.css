@@ -16,6 +16,7 @@
 /* Nothing at the top level may be squeezed: body is a full-height flex column, and the menu bar
    (a scroll container) would otherwise shrink to nothing on a long page (skill pitfall: flex-shrink). */
 body > * { flex-shrink: 0; }
+.page { flex: 1 0 auto; } /* the open page fills the window, so the footer sits at the bottom on a short page */
 /* Main menu: one page at a time */
 .menubar { display: flex; gap: 2px; padding: 0 var(--space-4); background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .menubar button { font: inherit; font-size: 15px; font-weight: 600; color: var(--text-dim); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 16px; min-height: 44px; cursor: pointer; white-space: nowrap; }

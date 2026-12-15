@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.7 - 2026-12-15
+- Fix: on a short page (Analyze, Export, Results before a survey is loaded) the footer stopped
+  partway up the window. The open page now fills the space, so the footer sits at the bottom.
+
 ## 1.2.6 - 2026-12-15
 - Explanations moved to Expert: the written findings K1, R1 and F1, and every "how to read this"
   note in Results, now show only at Expert. Simple and Advanced show the charts without them.
