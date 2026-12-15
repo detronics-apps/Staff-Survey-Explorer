@@ -73,6 +73,8 @@ section > h2 { margin: 0 0 4px; font-size: 20px; }
 section > p.lead { margin: 0 0 14px; color: var(--text-dim); max-width: 1000px; }
 h3 { font-size: 15px; margin: 18px 0 6px; }
 .grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+body[data-level="simple"] .view-pair { grid-template-columns: 1fr; } /* the 3D view is hidden at Simple */
+.grid2 > *, .grid-sm > * { min-width: 0; } /* a chart must be able to shrink with its column, or the page runs wider than the window */
 .grid-sm { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
 .plot3d { height: 660px; border: 1px solid var(--border); border-radius: 8px; background: var(--chart-paper); }
 .plot { border: 1px solid var(--border); border-radius: 8px; background: var(--chart-paper); }

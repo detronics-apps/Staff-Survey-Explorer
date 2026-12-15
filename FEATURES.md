@@ -28,8 +28,9 @@ original. Verified: the same export gives identical text in all 24 dynamic block
 Show it: load the sample data, switch to Expert, scroll through T to D.
 
 ### Three detail levels
-Why: managers need the answer, analysts need the statistics. Simple shows K, R (tiles, findings,
-score plot), F1 and the report; Advanced adds every chart, filters, rounds and comments; Expert
+Why: managers need the answer, analysts need the statistics. Simple shows the tiles plus K3, R2, R7, F2,
+C2, E2, S2 and the action plan (the owner's choice: the charts a manager acts on, not the generated
+findings list F1 or the score plot R6, which sit at Advanced); Advanced adds every chart, filters, rounds and comments; Expert
 adds the statistical tables, supporting analysis and data checks. A level only hides.
 Show it: the Simple · Advanced · Expert bar under the header.
 

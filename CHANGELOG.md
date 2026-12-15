@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.5 - 2026-12-15
+- Simple level now shows K3, R2, R7, F2, C2, E2 and S2, and no longer R6 or F1 (both stay at
+  Advanced). At Simple the flat views C2 and E2 take the full width; the 3D views and their options
+  stay at Advanced.
+- Fix: side-by-side charts (F2, S2, R7) could not shrink with their column, so on narrower desktop
+  windows (seen at 1024 px) the page ran wider than the window.
+
 ## 1.2.4 - 2026-12-15
 - Retention risk sections numbered down the page: the risk trend is now R2 (was R7), and the old
   R2–R6 are R3–R7. Every cross-reference follows.
