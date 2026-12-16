@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.9 - 2026-12-16
+- The top bar stays on screen: the logo, Save/Open project, the Simple · Advanced · Expert level
+  and the menu are pinned while the report scrolls, with the section bar pinned under them. A jump
+  to a section lands just below both. On a phone the section bar scrolls with the page as before.
+
 ## 1.2.8 - 2026-12-15
 - Fix: a grey box covered the top right of every chart, over titles and plots. The app's level bar
   and Plotly's chart menu share the class name `modebar`, so the chart menus took the bar's grey

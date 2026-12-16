@@ -8,15 +8,19 @@
 .btn-icon { width: 32px; height: 32px; padding: 0; border-radius: 50%; justify-content: center; font-size: 16px; }
 .brand__home { display: inline-flex; align-items: center; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent-strong); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-body > .modebar { /* "body >" keeps this off Plotly's own chart menu, which uses the same class */  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); background: var(--panel-2); border-bottom: 1px solid var(--border); font-size: 13px; }
+.topbar > .modebar { /* ".topbar >" keeps this off Plotly's own chart menu, which uses the same class */  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); background: var(--panel-2); border-bottom: 1px solid var(--border); font-size: 13px; }
 /* Projects and Google Drive */
 .btn-project { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
 .drive-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: 1512px; margin: 8px auto; padding: 10px 14px; background: var(--warn-soft); border: 1px solid var(--border); border-radius: 8px; width: calc(100% - 48px); box-sizing: border-box; }
 @media (max-width: 640px) { .btn-project .btn-label { display: none; } .btn-project { min-width: 44px; min-height: 44px; justify-content: center; border-radius: 999px; padding: 0; } }
 /* Nothing at the top level may be squeezed: body is a full-height flex column, and the menu bar
    (a scroll container) would otherwise shrink to nothing on a long page (skill pitfall: flex-shrink). */
+body { height: auto; } /* body grows with the page; at height 100% the sticky top bar would scroll away after one screen */
 body > * { flex-shrink: 0; }
-.page { flex: 1 0 auto; } /* the open page fills the window, so the footer sits at the bottom on a short page */
+.page { flex: 1 0 auto; }
+/* the logo, the level and the menu stay on screen while the report scrolls; the section bar sticks under them */
+.topbar { position: sticky; top: 0; z-index: 30; background: var(--panel); }
+.page [id] { scroll-margin-top: calc(var(--stick-h, 0px) + 8px); } /* a jump to a section lands below the pinned bars */ /* the open page fills the window, so the footer sits at the bottom on a short page */
 /* Main menu: one page at a time */
 .menubar { display: flex; gap: 2px; padding: 0 var(--space-4); background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .menubar button { font: inherit; font-size: 15px; font-weight: 600; color: var(--text-dim); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 16px; min-height: 44px; cursor: pointer; white-space: nowrap; }
@@ -48,7 +52,7 @@ body:not([data-level="simple"]) [data-only="simple"] { display: none !important;
 /* ---- Dashboard (ported) ---- */
 section label.btn { font-weight: 600; }
 #roundsTable input[type=date] { font: inherit; padding: 2px 6px; border: 1px solid var(--border-strong); border-radius: 6px; }
-nav#nav { position: sticky; top: 0; z-index: 20; background: var(--panel); border-bottom: 1px solid var(--border); padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+nav#nav { position: sticky; top: var(--topbar-h, 0px); z-index: 20; background: var(--panel); border-bottom: 1px solid var(--border); padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 nav#nav a { color: var(--text-dim); text-decoration: none; font-size: 13px; }
 nav#nav a:hover { color: var(--text); }
 #controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; width: 100%; padding-top: 6px; border-top: 1px solid var(--border); margin-top: 4px; }
@@ -129,11 +133,11 @@ mark { background: var(--warn-soft); color: inherit; }
   main#main section { padding: 14px 12px; }
   nav#nav { padding: 8px 10px; position: static; }
   .plot3d { height: 460px; }
-  body > .modebar, .statusbar { padding-left: 10px; padding-right: 10px; }
+  .topbar > .modebar, .statusbar { padding-left: 10px; padding-right: 10px; }
   input, select, textarea { font-size: 16px; }
 }
 @media print {
-  .app-header, body > .modebar, .menubar, .statusbar, nav#nav, .app-footer, #drawer, #secHelp, #secReport { display: none !important; }
+  .app-header, .topbar, .menubar, .statusbar, nav#nav, .app-footer, #drawer, #secHelp, #secReport { display: none !important; }
   [data-min] { display: revert !important; }
 }
 

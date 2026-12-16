@@ -14,7 +14,7 @@ import { HOWTOS, FAQS, TILES, searchHelp } from './help.js';
 import { LICENCE, YEAR, TERMS, PRIVACY, IMPRINT, QUICK_START } from './legal.js';
 
 /* global XLSX */
-export const APP_VERSION = '1.2.8';
+export const APP_VERSION = '1.2.9';
 
 const COFFEE = 'https://buymeacoffee.com/detronics';
 const LEVEL_TEXT = {
@@ -430,6 +430,15 @@ function wire() {
 function init() {
   load();
   document.getElementById('chrome-top').replaceWith(...header());
+  // the section bar sticks under the pinned top bar, and a jump to a section lands below both: keep their heights in CSS
+  const topbar = document.querySelector('.topbar'), secNav = document.getElementById('nav');
+  const sticky = new ResizeObserver(() => {
+    const t = topbar.offsetHeight, n = getComputedStyle(secNav).position === 'sticky' ? secNav.offsetHeight : 0; // not pinned on a phone
+    document.documentElement.style.setProperty('--topbar-h', `${t}px`);
+    document.documentElement.style.setProperty('--stick-h', `${t + n}px`);
+  });
+  sticky.observe(topbar);
+  sticky.observe(secNav);
   document.getElementById('chrome-bottom').replaceWith(footer());
   document.getElementById('helpTiles').append(...TILES.map((t) => el('div', { class: 'tile' }, [el('b', { text: t.t }), el('div', { class: 'def', text: t.d })])));
   applyTheme();
