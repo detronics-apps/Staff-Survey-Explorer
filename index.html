@@ -109,23 +109,7 @@
 </div>
 
 <div class="page" data-page="results" hidden>
-<nav id="nav" class="hidden">
-  <a href="#secRounds" data-min="advanced"><b>T · Over time</b></a>
-  <a href="#secKeep"><b>K · Strengths to keep</b></a>
-  <a href="#secRisk"><b>R · Retention risk</b></a>
-  <a href="#secTrend">R2 · Risk trend</a>
-  <a href="#scorePlot" data-min="advanced">R6 · Satisfaction score</a>
-  <a href="#quadRisk">R7 · Impact vs risk</a>
-  <a href="#secFindings"><b>F · Findings &amp; statistics</b></a>
-  <a href="#secActions"><b>N · Action plan</b></a>
-  <a href="#secBackground" data-min="advanced">B · Professional Background</a>
-  <a href="#secAnalysis" data-min="expert">A · Supporting analysis</a>
-  <a href="#secCore">C · Core Aspects</a>
-  <a href="#secExtra">E · Extra Effort</a>
-  <a href="#secCompare" data-min="advanced">G · Background vs answers</a>
-  <a href="#secExperience">S · Current Experience</a>
-  <a href="#secComments" data-min="advanced">W · Written explanations</a>
-  <a href="#secData" data-min="expert">D · Data &amp; method</a>
+<nav id="nav" class="hidden" aria-label="Filters">
   <div id="controls" data-min="advanced">
     <label>Colour &amp; group by
       <select id="colorVar" autocomplete="off">
@@ -151,6 +135,25 @@
     <button type="button" class="btn" data-action="sample">Try the sample data</button></p>
 </div>
 
+<div class="results-body">
+<nav id="secIndex" class="secindex hidden" aria-label="Sections">
+  <a data-min="advanced" href="#secRounds" class="secindex__main"><span class="code">T</span><span class="secindex__label">Over time</span></a>
+  <a href="#secKeep" class="secindex__main"><span class="code">K</span><span class="secindex__label">Strengths to keep</span></a>
+  <a href="#secRisk" class="secindex__main"><span class="code">R</span><span class="secindex__label">Retention risk</span></a>
+  <a href="#secTrend" class="secindex__sub"><span class="code">R2</span><span class="secindex__label">Risk trend</span></a>
+  <a data-min="advanced" href="#scorePlot" class="secindex__sub"><span class="code">R6</span><span class="secindex__label">Satisfaction score</span></a>
+  <a href="#quadRisk" class="secindex__sub"><span class="code">R7</span><span class="secindex__label">Impact vs risk</span></a>
+  <a href="#secFindings" class="secindex__main"><span class="code">F</span><span class="secindex__label">Findings &amp; statistics</span></a>
+  <a href="#secActions" class="secindex__main"><span class="code">N</span><span class="secindex__label">Action plan</span></a>
+  <a data-min="advanced" href="#secBackground" class="secindex__main"><span class="code">B</span><span class="secindex__label">Professional Background</span></a>
+  <a data-min="expert" href="#secAnalysis" class="secindex__main"><span class="code">A</span><span class="secindex__label">Supporting analysis</span></a>
+  <a href="#secCore" class="secindex__main"><span class="code">C</span><span class="secindex__label">Core Aspects</span></a>
+  <a href="#secExtra" class="secindex__main"><span class="code">E</span><span class="secindex__label">Extra Effort</span></a>
+  <a data-min="advanced" href="#secCompare" class="secindex__main"><span class="code">G</span><span class="secindex__label">Background vs answers</span></a>
+  <a href="#secExperience" class="secindex__main"><span class="code">S</span><span class="secindex__label">Current Experience</span></a>
+  <a data-min="advanced" href="#secComments" class="secindex__main"><span class="code">W</span><span class="secindex__label">Written explanations</span></a>
+  <a data-min="expert" href="#secData" class="secindex__main"><span class="code">D</span><span class="secindex__label">Data &amp; method</span></a>
+</nav>
 <main id="main" class="hidden">
 
 <div class="note" data-min="expert" id="howto">
@@ -466,6 +469,7 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
 </section>
 
 </main>
+</div>
 </div>
 
 <div class="page" data-page="help" hidden>

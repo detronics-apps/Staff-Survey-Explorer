@@ -14,7 +14,7 @@ import { HOWTOS, FAQS, TILES, searchHelp } from './help.js';
 import { LICENCE, YEAR, TERMS, PRIVACY, IMPRINT, QUICK_START } from './legal.js';
 
 /* global XLSX */
-export const APP_VERSION = '1.2.9';
+export const APP_VERSION = '1.3.0';
 
 const COFFEE = 'https://buymeacoffee.com/detronics';
 const LEVEL_TEXT = {
@@ -439,6 +439,26 @@ function init() {
   });
   sticky.observe(topbar);
   sticky.observe(secNav);
+
+  // the section index marks the section being read: the last one whose top has passed under the pinned bars
+  let spyQueued = false;
+  const spy = () => {
+    spyQueued = false;
+    const links = [...document.querySelectorAll('#secIndex a')].filter((a) => a.offsetParent);
+    const line = topbar.offsetHeight + (getComputedStyle(secNav).position === 'sticky' ? secNav.offsetHeight : 0) + 24;
+    let current = null;
+    for (const a of links) {
+      const t = document.getElementById(a.getAttribute('href').slice(1));
+      if (t && t.offsetParent && t.getBoundingClientRect().top <= line) current = a;
+    }
+    current ??= links[0];
+    for (const a of links) a.setAttribute('aria-current', String(a === current));
+  };
+  const queueSpy = () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } };
+  window.addEventListener('scroll', queueSpy, { passive: true });
+  window.addEventListener('resize', queueSpy);
+  new MutationObserver(queueSpy).observe(document.body, { attributes: true, attributeFilter: ['data-level'] });
+  document.addEventListener('survey:loaded', queueSpy);
   document.getElementById('chrome-bottom').replaceWith(footer());
   document.getElementById('helpTiles').append(...TILES.map((t) => el('div', { class: 'tile' }, [el('b', { text: t.t }), el('div', { class: 'def', text: t.d })])));
   applyTheme();

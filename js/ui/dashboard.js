@@ -160,7 +160,7 @@ function loadArrayBuffer(buf,name,lastModified,select=true){
 function selectRound(r){
   state.cur=r;state.data=buildData(r.rows,orderFor(r));state.fileName=r.name;state.sheet=r.sheet;state.loadedAt=new Date();state.lastModified=r.lastModified;
   if(state.selected){state.selected=null;closeDrawer()}
-  $('empty').classList.add('hidden');$('main').classList.remove('hidden');$('nav').classList.remove('hidden');
+  $('empty').classList.add('hidden');$('main').classList.remove('hidden');$('nav').classList.remove('hidden');$('secIndex').classList.remove('hidden');
   renderAll();
 }
 function removeRound(r){
@@ -168,7 +168,7 @@ function removeRound(r){
   if(state.cur!==r){renderRounds();renderStatus();return}
   const R=sortedRounds();
   if(R.length)selectRound(R[R.length-1]);
-  else{state.cur=null;state.data=null;$('empty').classList.remove('hidden');$('main').classList.add('hidden');$('nav').classList.add('hidden');$('status').textContent='No file loaded.'}
+  else{state.cur=null;state.data=null;$('empty').classList.remove('hidden');$('main').classList.add('hidden');$('nav').classList.add('hidden');$('secIndex').classList.add('hidden');$('status').textContent='No file loaded.'}
 }
 function renderRounds(){
   const R=sortedRounds();

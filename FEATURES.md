@@ -85,6 +85,15 @@ and back up again to export. The menu follows the order the work happens in, one
 Analyze holds one big Upload button; uploading opens Results. Settings and How to sit after a line at the end of the menu: they are about the app, not steps of
 the job (the Detronics convention, skill r14). Both work before any file is loaded.
 
+### Section index beside the report
+Why: three screens into Results it was hard to tell where you were or get to another section. The
+letters (T, K, R, F, N, B, A, C, E, G, S, W, D, with R2, R6 and R7 under R) sit in a column down
+the left, pinned under the top bar; a click jumps to the section, and the one being read is marked
+as you scroll. The filter bar stays horizontal above the report. Decided against: keeping the
+letters in the filter bar, where they wrapped into several lines and hid the report. On a phone the
+index is one row of letters (44 px taps) above the report, as a column would leave no room for charts.
+Show it: load the sample, scroll Results, watch the marked letter follow.
+
 ### Projects and Google Drive
 Why: the survey repeats every 3 to 4 months, and a consultant runs it for several companies. The
 company's settings and action plan must survive between surveys and stay apart per company.

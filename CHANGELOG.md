@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 - 2026-12-16
+- Section index: the section letters moved out of the filter bar into a vertical menu down the
+  left of Results, pinned under the top bar. A click jumps to the section, and the section being
+  read is marked as you scroll. The filter bar keeps only the filters, and takes no room at Simple.
+  On a phone the index is a row of letters above the report.
+
 ## 1.2.9 - 2026-12-16
 - The top bar stays on screen: the logo, Save/Open project, the Simple · Advanced · Expert level
   and the menu are pinned while the report scrolls, with the section bar pinned under them. A jump

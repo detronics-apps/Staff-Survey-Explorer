@@ -52,9 +52,21 @@ body:not([data-level="simple"]) [data-only="simple"] { display: none !important;
 /* ---- Dashboard (ported) ---- */
 section label.btn { font-weight: 600; }
 #roundsTable input[type=date] { font: inherit; padding: 2px 6px; border: 1px solid var(--border-strong); border-radius: 6px; }
-nav#nav { position: sticky; top: var(--topbar-h, 0px); z-index: 20; background: var(--panel); border-bottom: 1px solid var(--border); padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-nav#nav a { color: var(--text-dim); text-decoration: none; font-size: 13px; }
-nav#nav a:hover { color: var(--text); }
+nav#nav { position: sticky; top: var(--topbar-h, 0px); z-index: 20; background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+nav#nav > :not(.hidden) { margin: 8px 0; } /* padding on what is shown, so an empty filter bar at Simple takes no room */
+body[data-level="simple"] nav#nav:has(#simpleFilterNote.hidden) { border-bottom: 0; } /* nothing to show at Simple */
+/* the section index: a vertical menu beside the report that marks the section in view */
+.results-body { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0 8px; max-width: 1800px; margin: 0 auto; width: 100%; }
+.results-body > main#main { max-width: none; margin: 0; }
+.secindex { position: sticky; top: var(--stick-h, 0px); align-self: start; max-height: calc(100vh - var(--stick-h, 0px)); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 2px; padding: 18px 0 18px 16px; }
+.secindex.hidden { display: none; }
+.secindex a { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px; border-radius: 6px; color: var(--text-dim); text-decoration: none; font-size: 13px; line-height: 1.25; border-left: 3px solid transparent; }
+.secindex a:hover { color: var(--text); background: var(--panel-2); }
+.secindex a[aria-current="true"] { color: var(--text); background: var(--panel-2); border-left-color: var(--accent); font-weight: 600; }
+.secindex .code { flex: 0 0 auto; min-width: 26px; text-align: center; }
+.secindex__sub { padding-left: 22px !important; font-size: 12px !important; }
+.secindex__sub .code { min-width: 22px; font-size: 10px; opacity: .85; }
 #controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; width: 100%; padding-top: 6px; border-top: 1px solid var(--border); margin-top: 4px; }
 #controls select, #controls button, .opts select, .opts input { font: inherit; padding: 4px 8px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--panel); color: var(--text); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -131,13 +143,19 @@ mark { background: var(--warn-soft); color: inherit; }
   .find li { grid-template-columns: 1fr; gap: 4px; }
   main#main { padding: 0 10px 60px; }
   main#main section { padding: 14px 12px; }
-  nav#nav { padding: 8px 10px; position: static; }
+  nav#nav { padding: 0 10px; position: static; }
+  /* on a narrow screen the index becomes a row of letters above the report */
+  .results-body { display: block; }
+  .secindex { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--panel); }
+  .secindex .secindex__label, .secindex__sub { display: none !important; }
+  .secindex a { min-height: 44px; min-width: 44px; justify-content: center; padding: 0; border-left: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+  .secindex a[aria-current="true"] { border-bottom-color: var(--accent); }
   .plot3d { height: 460px; }
   .topbar > .modebar, .statusbar { padding-left: 10px; padding-right: 10px; }
   input, select, textarea { font-size: 16px; }
 }
 @media print {
-  .app-header, .topbar, .menubar, .statusbar, nav#nav, .app-footer, #drawer, #secHelp, #secReport { display: none !important; }
+  .app-header, .topbar, .menubar, .statusbar, nav#nav, .secindex, .app-footer, #drawer, #secHelp, #secReport { display: none !important; }
   [data-min] { display: revert !important; }
 }
 

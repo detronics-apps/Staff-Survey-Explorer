@@ -23,4 +23,5 @@ test('nothing at the top of the page can be squeezed flat (body is a full-height
   assert.doesNotMatch(css.replace(/\.topbar\s*>\s*\.modebar/g, ''), /\.modebar\b/, 'Plotly names its chart menu .modebar too: an unscoped rule turns every chart menu into a grey box over the titles');
   assert.match(css, /\.topbar\s*\{[^}]*position:\s*sticky/, 'the logo, level and menu must stay on screen while the report scrolls');
   assert.match(css, /body\s*\{\s*height:\s*auto;?\s*\}/, 'at height 100% the sticky top bar scrolls away after one screen');
+  assert.match(css, /\.secindex\s*\{[^}]*position:\s*sticky/, 'the section index must stay beside the report while it scrolls');
 });

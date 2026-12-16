@@ -52,6 +52,7 @@ export const TILES = [
   { t: 'Export for AI', d: 'One file with the prompt, the totals and the anonymised written answers.' },
   { t: 'Three levels', d: 'Simple for the answer, Advanced for the charts, Expert for the statistics.' },
   { t: 'Projects', d: 'One file per company with its settings and action plan, saved and opened from the top right or kept in Google Drive.' },
+  { t: 'Section index', d: 'The letters down the left of Results jump to each section and mark the one you are reading. On a phone they sit in a row above the report.' },
   { t: 'Action plan', d: 'What you changed after each survey, followed against its baseline for the next three surveys.' },
   { t: 'Survey rounds', d: 'Load each export as a round to see change over time, by group totals only.' },
   { t: 'Sample data', d: 'Made-up responses to try every chart without a real file.' },
