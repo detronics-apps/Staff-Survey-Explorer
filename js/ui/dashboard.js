@@ -823,16 +823,12 @@ function renderRisk(){
       `${steps}. `+(rising&&last.flag/last.n>first.flag/first.n?`<b>The share of people flagged rises at every step</b>, from ${pct(first.flag/first.n)} to ${pct(last.flag/last.n)}. `:'')+
       (Number.isFinite(t.rho)?`Satisfaction ${t.rho<0?'falls':'rises'} as ${label} goes up (ρ=${t.rho.toFixed(2)}, p=${fmtP(t.p)}) ${chanceTag(t)}`:'');
   }
-  // R7 impact vs likelihood
+  // R7 impact vs weighted satisfaction, R8 the flag mix inside each quadrant
   {
-    const bandsUp=[...KNOW_BANDS].reverse().map(b=>b[1]); // Low, Medium, High, Very high
-    const P=L.map(x=>({x,s:satScore(x.r),b:bandsUp.indexOf(knowledge(x.r).band)})).filter(o=>o.s&&o.b>=0);
+    const P=quadPeople(L);
+    $('quadMix').markup=quadMix(P);
     for(let b=0;b<4;b++){const B=P.filter(o=>o.b===b).sort((a,c)=>a.s.v-c.s.v);B.forEach((o,k)=>o.y=b+0.12+0.76*(B.length>1?(k%2?k/(B.length-1)*0.5+0.5:k/(B.length-1)*0.5):0.5))}
-    const hiI=o=>o.b>=2,hiR=o=>o.s.v<30;
-    const Q=[['High impact · more likely to leave','Act first: the losses that would hurt most.',o=>hiI(o)&&hiR(o),'#c0392b'],
-      ['High impact · less likely to leave','Protect: keep doing what works for them.',o=>hiI(o)&&!hiR(o),'#1757ac'],
-      ['Lower impact · more likely to leave','Fix the cause: cheaper to lose, but a warning sign for the people behind them.',o=>!hiI(o)&&hiR(o),'#f47230'],
-      ['Lower impact · less likely to leave','Stable: keep an eye on them as they gain experience.',o=>!hiI(o)&&!hiR(o),'#8a8a8a']];
+    const Q=QUADS;
     Plotly.react($('quadRisk'),RISK.map((R,t)=>{const D=P.filter(o=>o.x.tier===t);return{type:'scatter',mode:'markers',name:R.k,x:D.map(o=>o.s.v),y:D.map(o=>o.y),
       marker:{size:12,color:R.col,line:{color:'#fff',width:1}},customdata:D.map(o=>[o.x.r.id,bandsUp[o.b],riskReason(o.x.r,o.x)]),
       hovertemplate:`<b>%{customdata[0]}</b> · ${R.k}<br>Weighted satisfaction %{x:.0f}<br>Knowledge at stake: %{customdata[1]}<br><i>%{customdata[2]}</i><extra></extra>`}}),
@@ -921,6 +917,26 @@ function renderKeep(){
      annotations:[[200/3,'2 : 1'],[80,'4 : 1']].map(([x,t])=>({x,y:1,yref:'paper',yanchor:'bottom',text:t,showarrow:false,font:{size:11,color:'#555'}})),bargap:.35},PCFG);
 }
 
+// ---------- R7/R8 quadrants: impact (knowledge at stake) against weighted satisfaction ----------
+const bandsUp=[...KNOW_BANDS].reverse().map(b=>b[1]); // Low, Medium, High, Very high
+/** Everyone with a usable score and a known knowledge band, as {x:{r,tier,...}, s, b}. */
+const quadPeople=L=>L.map(x=>x.r?x:{r:x,...riskOf(x)}).map(x=>({x,s:satScore(x.r),b:bandsUp.indexOf(knowledge(x.r).band)})).filter(o=>o.s&&o.b>=0);
+const hiI=o=>o.b>=2,hiR=o=>o.s.v<30;
+const QUADS=[['High impact · more likely to leave','Act first: the losses that would hurt most.',o=>hiI(o)&&hiR(o),'#c0392b'],
+  ['High impact · less likely to leave','Protect: keep doing what works for them.',o=>hiI(o)&&!hiR(o),'#1757ac'],
+  ['Lower impact · more likely to leave','Fix the cause: cheaper to lose, but a warning sign for the people behind them.',o=>!hiI(o)&&hiR(o),'#f47230'],
+  ['Lower impact · less likely to leave','Stable: keep an eye on them as they gain experience.',o=>!hiI(o)&&!hiR(o),'#8a8a8a']];
+/** R8: the four quadrants laid out as in R7, each with its share of everyone and a ring of the flags inside it. */
+function quadMix(P){
+  const n=P.length,card=q=>{const k=P.filter(q[2]),c=RISK.map((R,t)=>k.filter(o=>o.x.tier===t).length);let a=0;
+    const ring=k.length?RISK.map((R,t)=>{const f=a;a+=c[t]/k.length*100;return `${R.col} ${f.toFixed(2)}% ${a.toFixed(2)}%`}).join(','):'#e4e4e4 0 100%';
+    return `<div class="qmix__card"><div class="qmix__ring" style="background:conic-gradient(${ring})"><span>${pct(n?k.length/n:NaN)}</span></div><div>`+
+      `<div class="qmix__name" style="color:${q[3]}">${q[1].split(':')[0]}</div><div class="muted">${k.length} of ${n} people${k.length&&k.length<WARN_N?' · very small':''}</div>`+
+      RISK.map((R,t)=>c[t]?`<div class="qmix__row"><span class="sw" style="background:${R.col}"></span>${R.k} ${pct(c[t]/k.length)} (${c[t]})</div>`:'').join('')+`</div></div>`};
+  return `<div class="qmix"><div class="qmix__ax qmix__ax--v">higher impact</div>${card(QUADS[0])}${card(QUADS[1])}<div class="qmix__ax qmix__ax--v">lower impact</div>${card(QUADS[2])}${card(QUADS[3])}`+
+    `<div></div><div class="qmix__ax">score below 30 · more likely to leave</div><div class="qmix__ax">score 30 or more · less likely to leave</div></div>`;
+}
+
 // ---------- P · Points lost, and L · the longest-serving group ----------
 const f2=x=>Number.isFinite(x)?x.toFixed(2):'–';
 const lostLab=x=>`${x.p} <span style="color:#888">(${x.q==='core'?'Core':'Extra'})</span>`;
@@ -956,6 +972,7 @@ function renderLost(){
 function renderLongest(){
   const all=activeResp(),g=longestServing(all),n=g.list.length;
   const tile=(t,v,sub,def,c)=>`<div class="tile" style="border-left-color:${c}"><div class="muted" style="font-weight:600">${t}</div><div class="big">${v} <span style="font-size:15px;font-weight:500" class="muted">${sub}</span></div><div class="def">${def}</div></div>`;
+  $('longMix').markup=n<WARN_N?'':quadMix(quadPeople(g.list));
   if(n<WARN_N||!g.rest.length){$('longTiles').markup=`<p class="muted">${n<WARN_N?'Too few people in the current filter.':'Everyone in the current filter is in the longest-serving band, so there is no one to compare with.'}</p>`;Plotly.purge($('longChart'));$('longTable').markup='';return}
   const sc=L=>L.map(satScore).filter(Boolean).map(s=>s.v),a=sc(g.list),b=sc(g.rest);
   const flag=L=>L.filter(r=>riskOf(r).tier<=1).length;

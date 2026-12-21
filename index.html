@@ -144,7 +144,8 @@
   <a href="#secRisk" class="secindex__main"><span class="code">R</span><span class="secindex__label">Retention risk</span></a>
   <a href="#secTrend" class="secindex__sub"><span class="code">R2</span><span class="secindex__label">Risk trend</span></a>
   <a data-min="advanced" href="#scorePlot" class="secindex__sub"><span class="code">R6</span><span class="secindex__label">Satisfaction score</span></a>
-  <a href="#quadRisk" class="secindex__sub"><span class="code">R7</span><span class="secindex__label">Impact vs risk</span></a>
+  <a href="#quadRisk" class="secindex__sub"><span class="code">R7</span><span class="secindex__label">Impact vs satisfaction</span></a>
+  <a href="#secQuadMix" class="secindex__sub"><span class="code">R8</span><span class="secindex__label">Flags per quadrant</span></a>
   <a href="#secFindings" class="secindex__main"><span class="code">F</span><span class="secindex__label">Findings &amp; statistics</span></a>
   <a href="#secActions" class="secindex__main"><span class="code">N</span><span class="secindex__label">Action plan</span></a>
   <a data-min="advanced" href="#secBackground" class="secindex__main"><span class="code">B</span><span class="secindex__label">Professional Background</span></a>
@@ -239,6 +240,9 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   <h3><span class="code">L2</span> What they value, and how well it is delivered</h3>
   <div class="tablewrap" id="longTable" style="max-height:none"></div>
   </div>
+  <h3><span class="code">L3</span> Impact versus weighted satisfaction, and the flags inside each quadrant</h3>
+  <p class="muted">The same view as R8, for this group only.</p>
+  <div id="longMix"></div>
 </section>
 
 <section id="secRisk">
@@ -287,9 +291,12 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   <p id="scoreSummary" style="max-width:1100px"></p>
   </div>
   <div>
-  <h3><span class="code">R7</span> Impact versus likelihood of leaving</h3>
-  <div class="note" data-min="expert">Everyone in the current filter on one risk matrix. <b>Across:</b> likelihood of leaving, read from the weighted satisfaction score (further left = less satisfied = more likely to leave); the split is neutral (30). <b>Up:</b> impact if they leave, from the knowledge at stake band; the split is between Medium and High. Dots are spread vertically inside their band so they do not overlap; to protect identities the exact knowledge score is never plotted, only the band. Colours are the risk flags. This is a planning aid built on two estimates, not a prediction about any person.</div>
+  <h3><span class="code">R7</span> Impact versus weighted satisfaction</h3>
+  <div class="note" data-min="expert">Everyone in the current filter on one matrix. <b>Across:</b> the weighted satisfaction score (further left = less satisfied = more likely to leave); the split is neutral (30). <b>Up:</b> impact if they leave, from the knowledge at stake band; the split is between Medium and High. Dots are spread vertically inside their band so they do not overlap; to protect identities the exact knowledge score is never plotted, only the band. Colours are the risk flags. This is a planning aid built on two estimates, not a prediction about any person.</div>
   <div class="grid2" style="grid-template-columns:3fr 2fr"><div id="quadRisk" class="plot" style="height:460px"></div><div id="quadCounts"></div></div>
+  <h3 id="secQuadMix"><span class="code">R8</span> The flags inside each quadrant</h3>
+  <p class="lead">Each quadrant of R7, in the same place. The number in the ring is the quadrant’s share of everyone; the ring and the list show how the people in that quadrant are flagged. A satisfied quadrant can still hold many on Watch: the ones closest to tipping over.</p>
+  <div id="quadMix"></div>
   </div>
 </section>
 

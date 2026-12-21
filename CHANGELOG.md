@@ -11,6 +11,9 @@
 - Every pack: points lost explained before they are given; scores and points lost to 2 decimals; new rules that
   the questionnaire never changes between rounds, measures are explained before their results, and no speaker
   notes or notes about the AI's own handling.
+- R7 is renamed "Impact versus weighted satisfaction". New R8 under it: the four quadrants laid out as in R7,
+  each a ring of the risk flags inside it, with the quadrant's share of everyone in the middle. L3 shows the same
+  for the longest-serving group.
 - How to → The research behind the survey: why each question is asked and asked that way, the ways of asking
   compared (ranking, one choice, tick all, ratings, tokens) with worked illustrations, questions left out, and
   what backs each fairness claim, with the counts from the answers loaded.
