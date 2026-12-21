@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0 - 2026-12-21
+- P · Points lost: where the satisfaction score is lost, per pillar and per person: tokens × (5 − satisfaction),
+  with points kept beside it and kept : lost per pillar. Rewards are scaled from 12 to 10 tokens so every pillar
+  compares. At Advanced, P2 splits it by time at the company, experience or position (groups of 3 or more).
+- L · The longest-serving group: the top time-at-company band anyone answered (widened until it has at least 3
+  people), set against everyone else: core points lost, flags, tokens and points lost per pillar. Totals only.
+- Export: choose who the pack is about (everyone, or the longest-serving group with only their written answers),
+  and a third kind of output: a review that checks an existing report or presentation against the data.
+- Every pack: points lost explained before they are given; scores and points lost to 2 decimals; new rules that
+  the questionnaire never changes between rounds, measures are explained before their results, and no speaker
+  notes or notes about the AI's own handling.
+- How to → The research behind the survey: why each question is asked and asked that way, the ways of asking
+  compared (ranking, one choice, tick all, ratings, tokens) with worked illustrations, questions left out, and
+  what backs each fairness claim, with the counts from the answers loaded.
 ## 1.3.0 - 2026-12-16
 - Section index: the section letters moved out of the filter bar into a vertical menu down the
   left of Results, pinned under the top bar. A click jumps to the section, and the section being

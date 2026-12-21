@@ -105,6 +105,24 @@ Decided against: signing in to Google from the page (it would need a server-side
 and would send data through Google's API; Drive for Desktop syncs a local file instead).
 Show it: Settings → Create a project file in Drive; change the staff count; open the file in Drive.
 
+### Points lost (P)
+Why: the weighted score says how satisfied people are; it does not say where improving pays off most. Points lost
+= tokens × (5 − satisfaction) show the room to improve, weighted by what people value, and add up to exactly
+50 − score per person. Decided: per person on a 10-token scale so rewards (12 tokens) compare with the core; "Not
+sure" and broken token splits left out rather than guessed. Show it: Results → P, the longest red bar.
+
+### The longest-serving group (L, and its own report pack)
+Why: the people who have been here longest hold the most knowledge the company would lose, show newer staff their
+own future here, and their feedback deserves extra weight. Decided: the group is the top tenure band anyone
+answered, so it fits a company of any age (3+ years for a young company, longer for an older one), widened until
+it has 3 people; totals only, and the pack does not break the group down by background. Show it: Results → L, then
+Export → "The longest-serving group".
+
+### The research behind the survey (How to)
+Why: the first reaction to any survey is "you should have asked it another way". This section shows the ways that
+were compared and why each question is asked as it is. The fairness claims are checked live against the answers
+loaded, so "nobody is pushed into an opinion" comes with the counts of Neither and Not sure answers.
+
 ### Sample data
 Why: a first-time visitor needs to see it work without a real file, and the tests need an export.
 28 made-up, seeded respondents in the export's exact column shape. Real data replaces it.

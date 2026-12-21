@@ -1,7 +1,7 @@
 // The dashboard: every chart, table and finding, ported from the single-file dashboard.
 // Markup strings are built by the original renderers and turned into elements by the
 // whitelist builder in ../markup.js (see SECURITY.md) - never assigned as innerHTML.
-import { CORE, EXTRA, CORE_TOTAL, EXTRA_TOTAL, SAT, NA, SAT_SHORT, SAT_COL, SAT_INK, MISSING, VARS, PILLAR_COL, CL_SYMBOLS, WARN_N, SMALL_N, norm, fmt, mean, sd, median, mulberry32, COL_RULES, matchCat, parseTok, parseSat, posRank, timeRank, orderLabels, setCategories, careerSplit, buildData, ranks, pearson, spearman, spearmanTest, normP, propP, meanP, roundMetrics, KNOW_W, KNOW_BANDS, knowledge, satScore, RISK, riskOf, riskReason, SAT_BANDS, bandOf, WATCH_MAX, FEW_OPIN, TIERS, keepTier, ratioTxt, binom, signP, wilson, isSat, isDis, pct, fmtP, PILLARS, pillarStats, kwH, kwPerm, kwFor } from '../survey.js';
+import { CORE, EXTRA, CORE_TOTAL, EXTRA_TOTAL, SAT, NA, SAT_SHORT, SAT_COL, SAT_INK, MISSING, VARS, PILLAR_COL, CL_SYMBOLS, WARN_N, SMALL_N, norm, fmt, mean, sd, median, mulberry32, COL_RULES, matchCat, parseTok, parseSat, posRank, timeRank, orderLabels, setCategories, careerSplit, buildData, ranks, pearson, spearman, spearmanTest, normP, propP, meanP, roundMetrics, KNOW_W, KNOW_BANDS, knowledge, satScore, RISK, riskOf, riskReason, SAT_BANDS, bandOf, WATCH_MAX, FEW_OPIN, TIERS, keepTier, ratioTxt, binom, signP, wilson, isSat, isDis, pct, fmtP, PILLARS, pillarStats, kwH, kwPerm, kwFor, lostStats, longestServing } from '../survey.js';
 import { parseMarkup } from '../markup.js';
 import { toNodes } from './markup-dom.js';
 import { SAMPLE_NAME, SAMPLE_ORDER } from '../sample.js';
@@ -26,7 +26,7 @@ const FONT={family:'system-ui,-apple-system,Segoe UI,sans-serif',size:12,color:'
 
 // ---------- State ----------
 const state={data:null,rounds:[],cur:null,roundMsg:'',colorVar:'exp',hidden:{pos:new Set(),exp:new Set(),ten:new Set(),cluster:new Set()},
-  trendVar:'ten',ghost:true,prioCentre:true,sepCore:true,sepExtra:true,centCore:false,centExtra:false,peopleCore:true,peopleExtra:true,prefCore:false,prefExtra:false,ackSize:false,clSpace:'core',clK:3,
+  trendVar:'ten',lostVar:'ten',ghost:true,prioCentre:true,sepCore:true,sepExtra:true,centCore:false,centExtra:false,peopleCore:true,peopleExtra:true,prefCore:false,prefExtra:false,ackSize:false,clSpace:'core',clK:3,
   selected:null,sort:{col:'id',dir:1},themes:new Set(),cmtQ:'all',cmtSearch:'',handle:null,timer:null,fileName:''};
 
 
@@ -253,7 +253,7 @@ function renderAll(){
   if(!state.data)return;
   queueMicrotask(()=>document.dispatchEvent(new Event('survey:render')));
   computeClusters();
-  renderStatus();renderRounds();renderChips();renderRisk();renderKeep();renderFindings();renderBackground();
+  renderStatus();renderRounds();renderChips();renderRisk();renderKeep();renderLost();renderLongest();renderFindings();renderBackground();
   renderCore();renderExtra();renderCompare();renderSatisfaction();
   renderClusters();renderCorr();renderTable();renderComments();renderDQ();
   if(state.selected)openDrawer(state.selected,true);
@@ -921,6 +921,55 @@ function renderKeep(){
      annotations:[[200/3,'2 : 1'],[80,'4 : 1']].map(([x,t])=>({x,y:1,yref:'paper',yanchor:'bottom',text:t,showarrow:false,font:{size:11,color:'#555'}})),bargap:.35},PCFG);
 }
 
+// ---------- P · Points lost, and L · the longest-serving group ----------
+const f2=x=>Number.isFinite(x)?x.toFixed(2):'–';
+const lostLab=x=>`${x.p} <span style="color:#888">(${x.q==='core'?'Core':'Extra'})</span>`;
+function lostBars(div,sets,title){ // sets: [{name,color,st}] - one bar per set and pillar, most lost at the top (first set's order)
+  const order=[...sets[0].st].filter(x=>x.n).sort((a,b)=>a.lostPer-b.lostPer),labs=order.map(lostLab),pick=(st,x)=>st.find(y=>y.p===x.p);
+  Plotly.react(div,sets.map(S=>({type:'bar',orientation:'h',name:S.name,y:labs,x:order.map(x=>pick(S.st,x).lostPer),marker:{color:S.color},
+    text:order.map(x=>f2(pick(S.st,x).lostPer)),textposition:'outside',cliponaxis:false,
+    customdata:order.map(x=>{const y=pick(S.st,x);return[y.n,f2(y.keptPer),y.lost?f2(y.ratio)+' : 1':'nothing lost']}),
+    hovertemplate:`${S.name}<br>%{y}<br><b>%{x:.2f}</b> points lost per person (n=%{customdata[0]})<br>%{customdata[1]} kept · kept : lost %{customdata[2]}<extra></extra>`})),
+    {font:FONT,title:{text:title,font:{size:13}},barmode:'group',margin:{l:190,r:50,t:40,b:45},xaxis:{title:{text:'points lost per person (10-token scale)'},gridcolor:'#eee',rangemode:'tozero'},
+     legend:{orientation:'h',y:-0.15},showlegend:sets.length>1,bargap:.3},PCFG);
+}
+function renderLost(){
+  const list=activeResp(),st=lostStats(list),S=st.filter(x=>x.n).sort((a,b)=>b.lostPer-a.lostPer);
+  const sc=list.map(satScore).filter(Boolean).map(s=>s.v);
+  const tile=(t,v,sub,def,c)=>`<div class="tile" style="border-left-color:${c}"><div class="muted" style="font-weight:600">${t}</div><div class="big">${v} <span style="font-size:15px;font-weight:500" class="muted">${sub}</span></div><div class="def">${def}</div></div>`;
+  $('lostTiles').markup=list.length<WARN_N?'<p class="muted">Too few people in the current filter.</p>':[
+    tile('Core points lost per person',f2(sc.length?50-mean(sc):NaN),'of 50',`50 minus the average weighted satisfaction score (${f2(mean(sc))}, n=${sc.length}).`,'#c0392b'),
+    tile('Most room to improve',S[0]?esc(S[0].p):'–',S[0]?`${f2(S[0].lostPer)} per person`:'',S[1]?`Then ${esc(S[1].p)} (${f2(S[1].lostPer)}). Where effort pays off most.`:'','#c0392b'),
+    tile('Best delivered',S.length?esc([...S].sort((a,b)=>b.ratio-a.ratio)[0].p):'–',S.length?(x=>x.lost?`${f2(x.ratio)} kept : 1 lost`:'nothing lost')([...S].sort((a,b)=>b.ratio-a.ratio)[0]):'','Most points kept for every point lost: protect what makes this work.','#008a17')].join('');
+  Plotly.react($('lostChart'),[
+    {type:'bar',orientation:'h',name:'Points lost',y:S.map(lostLab),x:S.map(x=>x.lostPer),marker:{color:'#c0392b'},text:S.map(x=>f2(x.lostPer)),textposition:'inside',textfont:{color:'#fff'},
+     customdata:S.map(x=>[x.n,x.lost?f2(x.ratio)+' : 1':'nothing lost']),hovertemplate:'%{y}<br><b>%{x:.2f}</b> points lost per person (n=%{customdata[0]})<br>kept : lost %{customdata[1]}<extra></extra>'},
+    {type:'bar',orientation:'h',name:'Points kept',y:S.map(lostLab),x:S.map(x=>x.keptPer),marker:{color:'#84b9f3'},text:S.map(x=>`${f2(x.keptPer)} (${x.lost?f2(x.ratio)+' : 1':'all kept'})`),textposition:'inside',
+     hovertemplate:'%{y}<br>%{x:.2f} points kept per person<extra></extra>'}].map(t=>({...t,y:[...t.y].reverse(),x:[...t.x].reverse(),text:[...t.text].reverse(),customdata:t.customdata&&[...t.customdata].reverse()})),
+    {font:FONT,barmode:'stack',margin:{l:190,r:20,t:30,b:45},xaxis:{title:{text:'points per person (10-token scale)'},gridcolor:'#eee'},legend:{orientation:'h',y:1.08,x:1,xanchor:'right'},bargap:.3},PCFG);
+  const v=state.lostVar,groups=catsOf(v).map(c=>({c,L:list.filter(r=>r.bg[v]===c)})).filter(g=>g.L.length);
+  const G=groups.map(g=>({...g,st:g.L.length>=WARN_N?lostStats(g.L):null})),max=Math.max(1,...G.flatMap(g=>g.st?g.st.map(x=>x.n?x.lostPer:0):[]));
+  const cell=x=>!x.n?'<td class="muted">–</td>':`<td style="background:rgba(192,57,43,${(0.08+0.55*x.lostPer/max).toFixed(2)})">${f2(x.lostPer)} <small class="muted">n=${x.n}</small></td>`;
+  $('lostGroups').markup=`<table><thead><tr><th>${esc(VARS[v].short)}</th><th>People</th>${PILLARS.map(s=>`<th>${esc(s.p)}</th>`).join('')}<th>Core total</th></tr></thead><tbody>${G.map(g=>`<tr><td>${esc(g.c)}</td><td>${g.L.length}</td>`+
+    (g.st?g.st.map(cell).join('')+`<td><b>${f2(g.st.filter(x=>x.q==='core').reduce((t,x)=>t+(x.n?x.lostPer:0),0))}</b></td>`:`<td colspan="${PILLARS.length+1}" class="muted">fewer than ${WARN_N} people, not shown</td>`)+'</tr>').join('')}</tbody></table>`;
+}
+function renderLongest(){
+  const all=activeResp(),g=longestServing(all),n=g.list.length;
+  const tile=(t,v,sub,def,c)=>`<div class="tile" style="border-left-color:${c}"><div class="muted" style="font-weight:600">${t}</div><div class="big">${v} <span style="font-size:15px;font-weight:500" class="muted">${sub}</span></div><div class="def">${def}</div></div>`;
+  if(n<WARN_N||!g.rest.length){$('longTiles').markup=`<p class="muted">${n<WARN_N?'Too few people in the current filter.':'Everyone in the current filter is in the longest-serving band, so there is no one to compare with.'}</p>`;Plotly.purge($('longChart'));$('longTable').markup='';return}
+  const sc=L=>L.map(satScore).filter(Boolean).map(s=>s.v),a=sc(g.list),b=sc(g.rest);
+  const flag=L=>L.filter(r=>riskOf(r).tier<=1).length;
+  $('longTiles').markup=[
+    tile('The group',n,`of ${all.length}`,`Time at the company: ${g.cats.map(esc).join(' or ')}${g.cats.length>1?' (the top band alone had fewer than 3 people)':''}.`,'#1757ac'),
+    tile('Core points lost per person',f2(50-mean(a)),`everyone else ${f2(50-mean(b))}`,`50 minus the average weighted satisfaction score (n=${a.length} and ${b.length}).`,(50-mean(a))>(50-mean(b))?'#c0392b':'#008a17'),
+    tile('High or Elevated flags',flag(g.list),`of ${n} (${pct(flag(g.list)/n)})`,`Everyone else: ${flag(g.rest)} of ${g.rest.length} (${pct(flag(g.rest)/g.rest.length)}). Signals at one moment, not predictions.`,'#f47230')].join('');
+  const A=lostStats(g.list),B=lostStats(g.rest);
+  lostBars($('longChart'),[{name:`Longest-serving (n=${n})`,color:'#1757ac',st:A},{name:`Everyone else (n=${g.rest.length})`,color:'#b8c4d0',st:B}],'');
+  const T=pillarStats(g.list),U=pillarStats(g.rest);
+  $('longTable').markup=`<table><thead><tr><th>Pillar</th><th>Average tokens: this group</th><th>Everyone else</th><th>Points lost per person: this group</th><th>Everyone else</th><th>Kept : lost, this group</th></tr></thead><tbody>${PILLARS.map((s,i)=>
+    `<tr><td>${esc(s.p)} <span class="muted">(${s.q==='core'?'Core':'Extra'})</span></td><td>${f2(T[i].mean)} of ${s.total}</td><td>${f2(U[i].mean)}</td><td><b>${f2(A[i].lostPer)}</b> <small class="muted">n=${A[i].n}</small></td><td>${f2(B[i].lostPer)}</td><td>${A[i].n?A[i].lost?f2(A[i].ratio)+' : 1':'nothing lost':'–'}</td></tr>`).join('')}</tbody></table>`;
+}
+
 function quadPlot(div,stats,title,total,k){
   const eq=total/k;
   const tr={type:'scatter',mode:'markers+text',x:stats.map(s=>s.mean),y:stats.map(s=>s.satShare*100),text:stats.map(s=>s.lab),textposition:'top center',
@@ -1143,6 +1192,7 @@ $('resetBtn').onclick=()=>{Object.values(state.hidden).forEach(s=>s.clear());sta
 for(const k of ['prioCentre','ghost','sepCore','sepExtra','centCore','centExtra','peopleCore','peopleExtra','prefCore','prefExtra','ackSize'])$(k).onchange=e=>{state[k]=e.target.checked;renderAll()};
 $('clSpace').onchange=e=>{state.clSpace=e.target.value;renderAll()};
 $('trendVar').onchange=e=>{state.trendVar=e.target.value;renderRisk()};
+$('lostVar').onchange=e=>{state.lostVar=e.target.value;renderLost()};
 $('clK').onchange=e=>{state.clK=+e.target.value;renderAll()};
 $('headcount').oninput=()=>{if(state.data){renderRisk();renderFindings();document.dispatchEvent(new Event('survey:render'))}};
 $('cmtQ').onchange=e=>{state.cmtQ=e.target.value;renderComments()};

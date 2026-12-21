@@ -11,14 +11,15 @@ import { DEFAULT_THEMES, wordsOf } from './themes.js';
 import { buildReport } from './report.js';
 import { sampleRows, SAMPLE_NAME } from './sample.js';
 import { HOWTOS, FAQS, TILES, searchHelp } from './help.js';
+import { TOPICS, QUESTIONS, DECISIONS, NUMBERS, fairness } from './research.js';
 import { LICENCE, YEAR, TERMS, PRIVACY, IMPRINT, QUICK_START } from './legal.js';
 
 /* global XLSX */
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.4.0';
 
 const COFFEE = 'https://buymeacoffee.com/detronics';
 const LEVEL_TEXT = {
-  simple: 'Simple: the answer path in Results. What is working (K3), risk and its trend (R2, R7), where to focus (F2), the token splits (C2, E2), value against satisfaction (S2) and the action plan (N).',
+  simple: 'Simple: the answer path in Results. What is working (K3), where the score is lost (P1), the longest-serving group (L1), risk and its trend (R2, R7), where to focus (F2), the token splits (C2, E2), value against satisfaction (S2) and the action plan (N).',
   advanced: 'Advanced: adds every chart, the group filters, survey rounds and the written comments.',
   expert: 'Expert: adds the explanations (how to read each chart, the written findings K1, R1 and F1), the statistical tables, the supporting analysis and the data checks. No number changes between levels.',
 };
@@ -144,8 +145,34 @@ function loadSample() {
   loadArrayBuffer(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), SAMPLE_NAME, Date.now());
 }
 
-const reportFormat = () => document.querySelector('input[name="reportFormat"]:checked')?.value || 'report';
-const reportArgs = (input) => ({ ...input, version: APP_VERSION, company: state.company, format: reportFormat(), actions: state.actions, series: roundSeries() });
+const picked = (name, dflt) => document.querySelector(`input[name="${name}"]:checked`)?.value || dflt;
+const reportArgs = (input) => ({ ...input, version: APP_VERSION, company: state.company, format: picked('reportFormat', 'report'), audience: picked('reportAudience', 'all'), actions: state.actions, series: roundSeries() });
+
+// ---- The research behind the survey -----------------------------------------------------------
+const tableOf = ({ head, rows, caption }) => el('div', { class: 'tablewrap', style: 'max-height:none' }, [el('table', {}, [
+  ...(caption ? [el('caption', { text: caption })] : []),
+  el('thead', {}, [el('tr', {}, head.map((h) => el('th', { text: h })))]),
+  el('tbody', {}, rows.map((r) => el('tr', {}, r.map((c) => el('td', { text: c })))))])]);
+const listOf = (items) => el('ul', {}, items.map((t) => el('li', { text: t })));
+const topic = (title, body, open = false) => el('details', { class: 'card help-item', ...(open ? { open: '' } : {}) }, [el('summary', { text: title }), ...body]);
+
+/** Why each question is asked, and asked that way; the fairness claims are checked against the answers loaded. */
+function renderResearch() {
+  const resp = reportInput()?.resp || [];
+  clear(document.getElementById('research')).append(
+    ...TOPICS.map((t) => topic(t.title, [
+      ...(t.text ? [el('p', { text: t.text })] : []), ...(t.points ? [listOf(t.points)] : []),
+      ...(t.table ? [tableOf(t.table)] : []), ...(t.after ? [el('p', { text: t.after })] : [])])),
+    topic('Question by question: why, why this way, and where the answers are used', QUESTIONS.map((q) => el('div', { class: 'research-q' }, [
+      el('h4', { text: q.q }), el('p', {}, [el('b', { text: 'Why it is asked. ' }), q.why]),
+      el('p', {}, [el('b', { text: 'Why it is asked this way.' })]), listOf(q.how),
+      el('p', {}, [el('b', { text: 'Where the answers are used: ' }), q.used.join(' · ')])]))),
+    topic('Decisions that run through the whole survey', [tableOf(DECISIONS)]),
+    topic('From the questions to the numbers in this app', [tableOf(NUMBERS)]),
+    topic('Was the survey asked fairly? What backs each claim', [
+      el('p', { class: 'muted', text: resp.length ? `Checked against the ${resp.length} answers loaded.` : 'Load the answers to see the counts behind each claim for your company.' }),
+      tableOf(fairness(resp))]));
+}
 
 function currentReport() {
   const input = reportInput();
@@ -422,7 +449,7 @@ function wire() {
   onSaved(() => drive.scheduleWrite(currentProject));
   drive.subscribe(renderDrive);
   window.addEventListener('focus', () => drive.check());
-  document.querySelectorAll('input[name="reportFormat"]').forEach((r) => r.addEventListener('change', refreshReport));
+  document.querySelectorAll('input[name="reportFormat"], input[name="reportAudience"]').forEach((r) => r.addEventListener('change', refreshReport));
   wireProfile();
   document.getElementById('helpSearch').addEventListener('input', renderHelp);
 }
@@ -465,6 +492,8 @@ function init() {
   showPage(state.company.name || state.company.headcount ? 'analyze' : 'setup', false);
   applyLevel();
   renderHelp();
+  renderResearch();
+  document.addEventListener('survey:render', renderResearch);
   setProfile(state.company);
   renderProfile();
   renderActions();

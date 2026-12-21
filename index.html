@@ -139,6 +139,8 @@
 <nav id="secIndex" class="secindex hidden" aria-label="Sections">
   <a data-min="advanced" href="#secRounds" class="secindex__main"><span class="code">T</span><span class="secindex__label">Over time</span></a>
   <a href="#secKeep" class="secindex__main"><span class="code">K</span><span class="secindex__label">Strengths to keep</span></a>
+  <a href="#secLost" class="secindex__main"><span class="code">P</span><span class="secindex__label">Points lost</span></a>
+  <a href="#secLongest" class="secindex__main"><span class="code">L</span><span class="secindex__label">Longest-serving group</span></a>
   <a href="#secRisk" class="secindex__main"><span class="code">R</span><span class="secindex__label">Retention risk</span></a>
   <a href="#secTrend" class="secindex__sub"><span class="code">R2</span><span class="secindex__label">Risk trend</span></a>
   <a data-min="advanced" href="#scorePlot" class="secindex__sub"><span class="code">R6</span><span class="secindex__label">Satisfaction score</span></a>
@@ -209,6 +211,33 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   <div class="legend-inline" id="keepSatLegend"></div>
   <div id="keepSat" class="plot" style="height:420px"></div>
   <div class="note" data-min="expert">Every satisfaction answer per pillar, shown as a share of each row so the rows can be compared, with an extra top row that pools every satisfaction answer from everyone. The numbers inside the bars are answers. Blue is satisfied (Mostly or Very), grey is neutral, red is dissatisfied.</div>
+  </div>
+</section>
+
+<section id="secLost">
+  <h2><span class="code">P</span> Points lost: where the room to improve is</h2>
+  <p class="lead">Each person’s tokens say how much a pillar matters to them; their satisfaction says how well it is delivered. Points lost combine the two: the score a pillar could still gain, weighted by what people value. The longest bar is where improving would make the biggest difference. It is not a count of unhappy people: a neutral answer also leaves room to improve. Uses everyone in the current filter.</p>
+  <div class="tiles" id="lostTiles"></div>
+  <div class="note" data-min="expert"><b>How points lost are calculated.</b> For each person and pillar: points kept = tokens × satisfaction level (Very dissatisfied 1 … Very satisfied 5) and points lost = tokens × (5 − level), so kept + lost = tokens × 5. Per token, Very satisfied loses 0, Mostly 1, Neither 2, Somewhat dissatisfied 3 and Very dissatisfied 4. Example: Pay 5 tokens, Somewhat dissatisfied: 5 × 3 = 15 points lost on pay. A person’s points lost on the three core pillars add up to exactly 50 − their weighted satisfaction score (R6). Per person = the pillar’s total divided by the people who rated it. Reward tokens are scaled from 12 to 10, so every pillar is on the same scale. Not sure / Not applicable answers and token splits that do not add up are left out. <b>Kept : lost</b> says how well each token is delivered, whatever the pillar weighs.</div>
+  <h3><span class="code">P1</span> Points kept and lost per person, per pillar</h3>
+  <div id="lostChart" class="plot" style="height:440px"></div>
+  <div data-min="advanced">
+  <h3><span class="code">P2</span> Points lost per person, by group</h3>
+  <div class="opts"><label>Show by <select id="lostVar"><option value="ten">Time at the company</option><option value="exp">Years of experience</option><option value="pos">Position level</option></select></label></div>
+  <div class="tablewrap" id="lostGroups" style="max-height:none"></div>
+  <p class="muted">Groups of fewer than 3 people are not shown. Darker cells lose more points per person.</p>
+  </div>
+</section>
+
+<section id="secLongest">
+  <h2><span class="code">L</span> The longest-serving group: a closer look</h2>
+  <p class="lead">The people who have been here longest get a closer look, for three reasons. They hold the most knowledge the company would lose if they left. How they are treated shows newer people what their own future here looks like, if nothing changes. And their feedback deserves a little more weight than anyone else’s. The group is the top time-at-company band anyone answered (widened by one band if it has fewer than 3 people), so it grows with the company. Totals only: nobody in it is shown on their own. For the full write-up, choose “The longest-serving group” in Export.</p>
+  <div class="tiles" id="longTiles"></div>
+  <h3><span class="code">L1</span> Points lost per person: this group against everyone else</h3>
+  <div id="longChart" class="plot" style="height:420px"></div>
+  <div data-min="advanced">
+  <h3><span class="code">L2</span> What they value, and how well it is delivered</h3>
+  <div class="tablewrap" id="longTable" style="max-height:none"></div>
   </div>
 </section>
 
@@ -480,6 +509,11 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   <div id="helpTiles" class="tiles"></div>
   <div id="helpList"></div>
 </section>
+<section id="secResearch" class="setup-box">
+  <h2>The research behind the survey</h2>
+  <p class="lead">Why each question is asked, why it is asked the way it is, and how the answers are used. Before any question was written, several ways of asking were compared, and the psychology of answering a survey was weighed: when people feel invited to give honest feedback, and when they feel investigated or worn out. Every question had to earn its place, and nothing in the form pushes people towards an answer.</p>
+  <div id="research"></div>
+</section>
 </div>
 
 <div class="page" data-page="export" hidden>
@@ -489,7 +523,11 @@ Groups with fewer than 3 people are marked <span class="bad">too few</span> and 
   <div class="note"><b>Before you paste it:</b> the written answers are the respondents’ own words. The prompt tells the AI to remove names and identifying details and never to quote anyone identifiably, but an AI can miss things. Read the written answers section first and delete anything that could point to a person. Use an AI service your company allows for HR data.</div>
   <fieldset class="report-format"><legend>What should the AI make?</legend>
     <label><input type="radio" name="reportFormat" value="report" checked> Written report</label>
-    <label><input type="radio" name="reportFormat" value="slides"> Presentation (slide outline)</label></fieldset>
+    <label><input type="radio" name="reportFormat" value="slides"> Presentation (slide outline)</label>
+    <label><input type="radio" name="reportFormat" value="review"> Review of a report or presentation you already have</label></fieldset>
+  <fieldset class="report-format"><legend>Who is it about?</legend>
+    <label><input type="radio" name="reportAudience" value="all" checked> Everyone who answered</label>
+    <label><input type="radio" name="reportAudience" value="longest"> The longest-serving group (a closer look, against everyone else)</label></fieldset>
   <p class="muted">Staff count used: <span id="reportHc">–</span> (set in Settings).</p>
   <p class="report-actions"><button type="button" class="btn btn-primary" data-action="report-download">Download report pack (.md)</button>
     <button type="button" class="btn" data-action="report-copy">Copy to clipboard</button> <span id="reportMsg" class="muted"></span></p>

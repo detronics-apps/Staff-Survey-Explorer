@@ -87,3 +87,33 @@ test('statistics: ranks with ties, sign test and Wilson interval', () => {
   assert.ok(Math.abs(lo - 0.490) < 0.002 && Math.abs(hi - 0.943) < 0.002);
   assert.equal(S.spearman([1, 2, 3, 4], [2, 4, 6, 8]), 1);
 });
+
+test('points lost: tokens × (5 − level), and a person\'s core points lost are 50 − score', () => {
+  const r = person({ Pay: 5, 'Type of work': 3, Culture: 2 }, { Pay: SD, 'Type of work': N, Culture: VS });
+  const L = S.lostOf(r);
+  assert.deepEqual(L.Pay, { kept: 10, lost: 15 });            // worked example: 5 tokens, Somewhat dissatisfied
+  assert.deepEqual(L['Type of work'], { kept: 9, lost: 6 });   // neutral loses 2 per token
+  assert.deepEqual(L.Culture, { kept: 10, lost: 0 });
+  assert.equal(S.CORE.reduce((t, p) => t + L[p].lost, 0), 50 - S.satScore(r).v);
+  assert.equal(S.lostOf({ ...r, csat: { ...r.csat, Pay: S.NA } }).Pay, null);
+  assert.equal(S.lostOf({ ...r, coreValid: false }).Pay, null);
+});
+
+test('points lost per person put rewards on the 10-token scale', () => {
+  const a = person({ Pay: 10, 'Type of work': 0, Culture: 0 }, { Pay: VD }, { Money: 12, Time: 0, Work: 0, Acknowledgement: 0 });
+  a.esat = { Money: VD };
+  const st = S.lostStats([a, { ...a, csat: { Pay: VS }, esat: { Money: S.NA } }]);
+  const pay = st.find((x) => x.p === 'Pay'), money = st.find((x) => x.p === 'Money');
+  assert.equal(pay.n, 2); assert.equal(pay.lost, 40); assert.equal(pay.lostPer, 20); assert.equal(pay.ratio, 60 / 40);
+  assert.equal(money.n, 1); assert.equal(money.lost, 48); assert.equal(money.lostPer, 40);
+});
+
+test('the longest-serving group is the top tenure band, widened until it has 3 people', () => {
+  S.VARS.ten.cats = ['<1', '1-2', '3-5', '5+'];
+  const p = (ten) => ({ bg: { ten } });
+  const L = [p('<1'), p('1-2'), p('1-2'), p('3-5'), p('3-5'), p('3-5'), p('5+')];
+  const g = S.longestServing(L);
+  assert.deepEqual(g.cats, ['3-5', '5+']); assert.equal(g.list.length, 4); assert.equal(g.rest.length, 3);
+  const h = S.longestServing(L.slice(0, 6));                     // nobody in 5+: start at the top band anyone answered
+  assert.deepEqual(h.cats, ['3-5']); assert.equal(h.list.length, 3);
+});

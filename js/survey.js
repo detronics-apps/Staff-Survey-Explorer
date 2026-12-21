@@ -263,5 +263,28 @@ function kwFor(list,v,valFn){
   const M=L.filter(r=>keep.includes(r.bg[v]));
   return {p:kwPerm(M.map(valFn),M.map(r=>r.bg[v])),keep,counts,n:M.length};
 }
+// ---------- Points lost: the room to improve ----------
+// Per pillar: kept = tokens × level (Very dissatisfied 1 … Very satisfied 5), lost = tokens × (5 − level), so kept + lost =
+// tokens × 5. A person's core points lost add up to exactly 50 − their weighted satisfaction score. "Not sure", blank
+// answers and invalid token splits give no points. Neutral loses 2 per token: it is room to improve, not a complaint.
+function lostOf(r){
+  const o={};
+  for(const s of PILLARS){const i=SAT.indexOf(r[s.sk][s.p]),ok=s.q==='core'?r.coreValid:r.extraValid;
+    o[s.p]=ok&&i>=0?{kept:r[s.tk][s.p]*(i+1),lost:r[s.tk][s.p]*(4-i)}:null}
+  return o;
+}
+/** Per pillar: total kept and lost, and per person on a 10-token scale (reward tokens × 10/12), so pillars compare. */
+function lostStats(list){
+  const L=list.map(lostOf);
+  return PILLARS.map(s=>{const a=L.map(o=>o[s.p]).filter(Boolean),f=CORE_TOTAL/s.total,kept=a.reduce((t,x)=>t+x.kept,0),lost=a.reduce((t,x)=>t+x.lost,0);
+    return {...s,n:a.length,kept,lost,keptPer:a.length?kept*f/a.length:NaN,lostPer:a.length?lost*f/a.length:NaN,ratio:lost?kept/lost:Infinity}});
+}
+/** The people who have been with the company longest: the top time-at-company band anyone answered, widened one band
+ *  at a time until it holds at least WARN_N people, so a group is never reported on with fewer than 3. */
+function longestServing(list){
+  const cats=[];let g=[];
+  for(const c of [...VARS.ten.cats].reverse()){const L=list.filter(r=>r.bg.ten===c);if(!L.length&&!cats.length)continue;cats.unshift(c);g=g.concat(L);if(g.length>=WARN_N)break}
+  return {cats,list:g,rest:list.filter(r=>!g.includes(r))};
+}
 
-export { CORE, EXTRA, CORE_TOTAL, EXTRA_TOTAL, SAT, NA, SAT_SHORT, SAT_COL, SAT_INK, MISSING, VARS, PILLAR_COL, CL_SYMBOLS, WARN_N, SMALL_N, norm, fmt, mean, sd, median, mulberry32, COL_RULES, matchCat, parseTok, parseSat, posRank, timeRank, orderLabels, setCategories, careerSplit, buildData, ranks, pearson, spearman, spearmanTest, normP, propP, meanP, roundMetrics, KNOW_W, KNOW_BANDS, knowledge, satScore, RISK, riskOf, riskReason, SAT_BANDS, bandOf, WATCH_MAX, FEW_OPIN, TIERS, keepTier, ratioTxt, binom, signP, wilson, isSat, isDis, pct, fmtP, PILLARS, pillarStats, kwH, kwPerm, kwFor };
+export { CORE, EXTRA, CORE_TOTAL, EXTRA_TOTAL, SAT, NA, SAT_SHORT, SAT_COL, SAT_INK, MISSING, VARS, PILLAR_COL, CL_SYMBOLS, WARN_N, SMALL_N, norm, fmt, mean, sd, median, mulberry32, COL_RULES, matchCat, parseTok, parseSat, posRank, timeRank, orderLabels, setCategories, careerSplit, buildData, ranks, pearson, spearman, spearmanTest, normP, propP, meanP, roundMetrics, KNOW_W, KNOW_BANDS, knowledge, satScore, RISK, riskOf, riskReason, SAT_BANDS, bandOf, WATCH_MAX, FEW_OPIN, TIERS, keepTier, ratioTxt, binom, signP, wilson, isSat, isDis, pct, fmtP, PILLARS, pillarStats, kwH, kwPerm, kwFor, lostOf, lostStats, longestServing };
